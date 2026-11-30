@@ -56,12 +56,8 @@ public final class ExcludeFilters {
     if (excludeFilters == null) {
       return false;
     }
-    for (ExcludeFilters filter : excludeFilters) {
-      if (filter.isExcludedPostQueryFilters(resourceName)) {
-        return true;
-      }
-    }
-    return false;
+    return excludeFilters.stream()
+        .anyMatch(filter -> filter.isExcludedPostQueryFilters(resourceName));
   }
 
   public boolean isExcluded(String resourceName) {
