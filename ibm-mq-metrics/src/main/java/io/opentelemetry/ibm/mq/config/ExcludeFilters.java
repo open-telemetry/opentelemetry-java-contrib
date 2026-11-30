@@ -102,7 +102,7 @@ public final class ExcludeFilters {
     return false;
   }
 
-  public boolean isExcludedPostQueryFilters(String resourceName) {
+  private boolean isExcludedPostQueryFilters(String resourceName) {
     if (resourceName == null || resourceName.isEmpty()) {
       return true;
     }
