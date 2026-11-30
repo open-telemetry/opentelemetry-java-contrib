@@ -113,7 +113,7 @@ public final class ExcludeFilters {
       // both cases are covered at query time
       case STARTSWITH:
       case EQUALS:
-        return true;
+        return false;
       case NONE:
         return false;
       case ENDSWITH:
