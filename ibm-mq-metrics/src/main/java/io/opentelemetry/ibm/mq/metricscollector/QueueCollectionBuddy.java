@@ -184,7 +184,7 @@ final class QueueCollectionBuddy {
         MessageFilter.ofKind("queue")
             .excluding(context.getQueueExcludeFilters())
             .withResourceExtractor(MessageBuddy::queueName)
-            .filter(response);
+            .postFilter(response);
 
     for (PCFMessage message : messages) {
       handleMessage(context, message, fields);

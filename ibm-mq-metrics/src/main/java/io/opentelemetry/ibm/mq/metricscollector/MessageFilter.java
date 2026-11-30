@@ -50,6 +50,26 @@ class MessageFilter {
     return result;
   }
 
+  /**
+   * Filter results that have been filtered previously at query time.
+   *
+   * @param messages
+   * @return the filtered messages
+   * @throws PCFException
+   */
+  public List<PCFMessage> postFilter(List<PCFMessage> messages) throws PCFException {
+    List<PCFMessage> result = new ArrayList<>();
+    for (PCFMessage message : messages) {
+      String resourceName = extractor.apply(message);
+      if (ExcludeFilters.isExcludedPostQueryFilters(resourceName, filters)) {
+        logger.debug("{} name = {} is excluded.", kind, resourceName);
+      } else {
+        result.add(message);
+      }
+    }
+    return result;
+  }
+
   static class MessageFilterBuilder {
 
     private final String kind;

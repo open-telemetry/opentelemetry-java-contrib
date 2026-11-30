@@ -51,6 +51,19 @@ public final class ExcludeFilters {
     return false;
   }
 
+  public static boolean isExcludedPostQueryFilters(
+      String resourceName, Collection<ExcludeFilters> excludeFilters) {
+    if (excludeFilters == null) {
+      return false;
+    }
+    for (ExcludeFilters filter : excludeFilters) {
+      if (filter.isExcludedPostQueryFilters(resourceName)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public boolean isExcluded(String resourceName) {
     if (resourceName == null || resourceName.isEmpty()) {
       return true;
@@ -79,6 +92,34 @@ public final class ExcludeFilters {
           }
         }
         break;
+      case ENDSWITH:
+        for (String filterValue : values) {
+          if (resourceName.endsWith(filterValue)) {
+            return true;
+          }
+        }
+    }
+    return false;
+  }
+
+  public boolean isExcludedPostQueryFilters(String resourceName) {
+    if (resourceName == null || resourceName.isEmpty()) {
+      return true;
+    }
+    switch (FilterType.valueOf(type)) {
+      case CONTAINS:
+        for (String filterValue : values) {
+          if (resourceName.contains(filterValue)) {
+            return true;
+          }
+        }
+        break;
+      // both cases are covered at query time
+      case STARTSWITH:
+      case EQUALS:
+        return true;
+      case NONE:
+        return false;
       case ENDSWITH:
         for (String filterValue : values) {
           if (resourceName.endsWith(filterValue)) {
