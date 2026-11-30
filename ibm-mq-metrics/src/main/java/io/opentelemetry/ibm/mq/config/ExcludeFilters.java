@@ -104,8 +104,9 @@ public final class ExcludeFilters {
           break;
         case CONTAINS:
         case ENDSWITH:
-          op = CMQCFC.MQCFOP_EXCLUDES;
-          break;
+          // neither of those filters are supported at query time.
+          // These filters will be evaluated on the results instead.
+          continue;
         case NONE:
           logger.warn("Invalid type of filter {}", this.getType());
           continue;
