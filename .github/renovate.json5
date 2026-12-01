@@ -285,6 +285,16 @@
       ],
     },
     {
+      // hipparchus 5+ requires Java 21+
+      matchUpdateTypes: [
+        'major',
+      ],
+      enabled: false,
+      matchPackageNames: [
+        'org.hipparchus:**'
+      ],
+    },
+    {
       // pinned version for compatibility
       matchFileNames: [
         'micrometer-meter-provider/build.gradle.kts',
