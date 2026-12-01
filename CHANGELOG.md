@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## Version 1.63.0 (2026-12-01)
+
 ### :warning: Breaking changes
 
 - JMX metrics: remove the deprecated `jmx-metrics` (JMX Gatherer) module. Use the
