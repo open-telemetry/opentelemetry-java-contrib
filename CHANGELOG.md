@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Version 1.63.0 (2026-12-01)
 
 ### :warning: Breaking changes
 
