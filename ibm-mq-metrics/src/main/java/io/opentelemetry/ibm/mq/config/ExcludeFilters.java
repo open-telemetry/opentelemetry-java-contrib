@@ -51,15 +51,6 @@ public final class ExcludeFilters {
     return false;
   }
 
-  public static boolean isExcludedPostQueryFilters(
-      String resourceName, Collection<ExcludeFilters> excludeFilters) {
-    if (excludeFilters == null) {
-      return false;
-    }
-    return excludeFilters.stream()
-        .anyMatch(filter -> filter.isExcludedPostQueryFilters(resourceName));
-  }
-
   public boolean isExcluded(String resourceName) {
     if (resourceName == null || resourceName.isEmpty()) {
       return true;
@@ -96,6 +87,15 @@ public final class ExcludeFilters {
         }
     }
     return false;
+  }
+
+  public static boolean isExcludedPostQueryFilters(
+      String resourceName, Collection<ExcludeFilters> excludeFilters) {
+    if (excludeFilters == null) {
+      return false;
+    }
+    return excludeFilters.stream()
+        .anyMatch(filter -> filter.isExcludedPostQueryFilters(resourceName));
   }
 
   private boolean isExcludedPostQueryFilters(String resourceName) {

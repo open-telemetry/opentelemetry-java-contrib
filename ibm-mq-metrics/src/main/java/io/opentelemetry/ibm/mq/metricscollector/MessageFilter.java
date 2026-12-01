@@ -53,9 +53,9 @@ class MessageFilter {
   /**
    * Filter results that have been filtered previously at query time.
    *
-   * @param messages
+   * @param messages the response message, unfiltered
    * @return the filtered messages
-   * @throws PCFException
+   * @throws PCFException if an issue arises touching a message field
    */
   public List<PCFMessage> postFilter(List<PCFMessage> messages) throws PCFException {
     List<PCFMessage> result = new ArrayList<>();
