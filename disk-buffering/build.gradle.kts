@@ -5,14 +5,13 @@ plugins {
   id("otel.publish-conventions")
   id("otel.animalsniffer-conventions")
   id("com.gradleup.shadow")
-  id("me.champeau.jmh") version "0.7.3"
-  id("com.squareup.wire") version "7.1.0"
+  id("com.squareup.wire") version "7.2.2"
 }
 
 description = "Exporter implementations that store signals on disk"
 otelJava.moduleName.set("io.opentelemetry.contrib.exporters.disk")
 
-val protos by configurations.creating
+val protos = configurations.create("protos")
 
 dependencies {
   api("io.opentelemetry:opentelemetry-sdk")
@@ -25,15 +24,7 @@ dependencies {
   protos("io.opentelemetry.proto:opentelemetry-proto:1.11.1-alpha@jar")
 }
 
-jmh {
-  warmupIterations.set(0)
-  fork.set(2)
-  iterations.set(5)
-  timeOnIteration.set("5s")
-  timeUnit.set("ms")
-}
-
-val setupProtos by tasks.registering(Sync::class) {
+val setupProtos = tasks.register<Sync>("setupProtos") {
   inputs.files(protos)
   from(zipTree(protos.singleFile))
   into(layout.buildDirectory.dir("protos"))

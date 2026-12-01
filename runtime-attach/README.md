@@ -68,5 +68,6 @@ The attachment will _not_ be initiated in the following cases:
 ## Component owners
 
 * [Jean Bisutti](https://github.com/jeanbisutti), Microsoft
+* [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
 See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.

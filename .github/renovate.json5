@@ -1,7 +1,7 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    "github>grafana/flint#v0.22.14",
+    "github>grafana/flint#v0.22.15",
     'config:best-practices',
     'helpers:pinGitHubActionDigestsToSemver',
     'customManagers:githubActionsVersions',
@@ -282,6 +282,16 @@
       enabled: false,
       matchPackageNames: [
         'org.mock-server:**'
+      ],
+    },
+    {
+      // hipparchus 5+ requires Java 21+
+      matchUpdateTypes: [
+        'major',
+      ],
+      enabled: false,
+      matchPackageNames: [
+        'org.hipparchus:**'
       ],
     },
     {

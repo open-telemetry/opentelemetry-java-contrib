@@ -12,6 +12,9 @@ import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GAE_INSTANCE_I
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GAE_MODULE_NAME;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_AVAILABILITY_ZONE;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_CLOUD_REGION;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_NAME;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_REGION;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_ZONE;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_HOSTNAME;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_ID;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_NAME;
@@ -34,6 +37,7 @@ import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CLOUD_A
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CLOUD_PLATFORM;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CLOUD_REGION;
+import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CLOUD_RESOURCE_ID;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CloudPlatformIncubatingValues.GCP;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CloudPlatformIncubatingValues.GCP_APP_ENGINE;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CloudPlatformIncubatingValues.GCP_CLOUD_FUNCTIONS;
@@ -43,6 +47,9 @@ import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.CloudPl
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.FAAS_INSTANCE;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.FAAS_NAME;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.FAAS_VERSION;
+import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_NAME;
+import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_REGION;
+import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.GCP_GCE_INSTANCE_HOSTNAME;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.GCP_GCE_INSTANCE_NAME;
 import static io.opentelemetry.contrib.gcp.resource.IncubatingAttributes.HOST_ID;
@@ -59,7 +66,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.annotation.Nullable;
 
+/** Resource provider for the detected Google Cloud Platform environment. */
 @SuppressWarnings("MemberName")
 public class GCPResourceProvider implements ConditionalResourceProvider {
 
@@ -96,21 +105,22 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
 
     // This is running on some sort of GCPCompute - figure out the platform
     AttributesBuilder attrBuilder = Attributes.builder();
+    String projectId = detectedPlatform.getProjectId();
     attrBuilder.put(CLOUD_PROVIDER, GCP);
-    attrBuilder.put(CLOUD_ACCOUNT_ID, detectedPlatform.getProjectId());
+    attrBuilder.put(CLOUD_ACCOUNT_ID, projectId);
 
     switch (detectedPlatform.getSupportedPlatform()) {
       case GOOGLE_KUBERNETES_ENGINE:
         addGkeAttributes(attrBuilder, detectedPlatform.getAttributes());
         break;
       case GOOGLE_CLOUD_RUN:
-        addGcrAttributes(attrBuilder, detectedPlatform.getAttributes());
+        addGcrAttributes(attrBuilder, detectedPlatform.getAttributes(), projectId);
         break;
       case GOOGLE_CLOUD_FUNCTIONS:
-        addGcfAttributes(attrBuilder, detectedPlatform.getAttributes());
+        addGcfAttributes(attrBuilder, detectedPlatform.getAttributes(), projectId);
         break;
       case GOOGLE_CLOUD_RUN_JOB:
-        addGcrJobAttributes(attrBuilder, detectedPlatform.getAttributes());
+        addGcrJobAttributes(attrBuilder, detectedPlatform.getAttributes(), projectId);
         break;
       case GOOGLE_APP_ENGINE:
         addGaeAttributes(attrBuilder, detectedPlatform.getAttributes());
@@ -147,16 +157,21 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
     Optional.ofNullable(attributesMap.get(GCE_INSTANCE_ID))
         .ifPresent(instanceId -> attrBuilder.put(HOST_ID, instanceId));
     Optional.ofNullable(attributesMap.get(GCE_INSTANCE_NAME))
-        .ifPresent(
-            instanceName -> {
-              attrBuilder.put(HOST_NAME, instanceName);
-              attrBuilder.put(GCP_GCE_INSTANCE_NAME, instanceName);
-            });
+        .ifPresent(instanceName -> {
+          attrBuilder.put(HOST_NAME, instanceName);
+          attrBuilder.put(GCP_GCE_INSTANCE_NAME, instanceName);
+        });
     Optional.ofNullable(attributesMap.get(GCE_INSTANCE_HOSTNAME))
         .ifPresent(
             instanceHostname -> attrBuilder.put(GCP_GCE_INSTANCE_HOSTNAME, instanceHostname));
     Optional.ofNullable(attributesMap.get(GCE_MACHINE_TYPE))
         .ifPresent(machineType -> attrBuilder.put(HOST_TYPE, machineType));
+    Optional.ofNullable(attributesMap.get(GCE_INSTANCE_GROUP_MANAGER_NAME))
+        .ifPresent(migName -> attrBuilder.put(GCP_GCE_INSTANCE_GROUP_MANAGER_NAME, migName));
+    Optional.ofNullable(attributesMap.get(GCE_INSTANCE_GROUP_MANAGER_REGION))
+        .ifPresent(migRegion -> attrBuilder.put(GCP_GCE_INSTANCE_GROUP_MANAGER_REGION, migRegion));
+    Optional.ofNullable(attributesMap.get(GCE_INSTANCE_GROUP_MANAGER_ZONE))
+        .ifPresent(migZone -> attrBuilder.put(GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE, migZone));
   }
 
   /**
@@ -175,26 +190,24 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
     Optional.ofNullable(attributesMap.get(GKE_HOST_ID))
         .ifPresent(hostId -> attrBuilder.put(HOST_ID, hostId));
     Optional.ofNullable(attributesMap.get(GKE_CLUSTER_LOCATION_TYPE))
-        .ifPresent(
-            locationType -> {
-              if (attributesMap.get(GKE_CLUSTER_LOCATION) != null) {
-                switch (locationType) {
-                  case GKE_LOCATION_TYPE_REGION:
-                    attrBuilder.put(CLOUD_REGION, attributesMap.get(GKE_CLUSTER_LOCATION));
-                    break;
-                  case GKE_LOCATION_TYPE_ZONE:
-                    attrBuilder.put(
-                        CLOUD_AVAILABILITY_ZONE, attributesMap.get(GKE_CLUSTER_LOCATION));
-                    break;
-                  default:
-                    // TODO: Figure out how to handle unexpected conditions like this
-                    LOGGER.severe(
-                        String.format(
-                            "Unrecognized format for cluster location: %s",
-                            attributesMap.get(GKE_CLUSTER_LOCATION)));
-                }
-              }
-            });
+        .ifPresent(locationType -> {
+          if (attributesMap.get(GKE_CLUSTER_LOCATION) != null) {
+            switch (locationType) {
+              case GKE_LOCATION_TYPE_REGION:
+                attrBuilder.put(CLOUD_REGION, attributesMap.get(GKE_CLUSTER_LOCATION));
+                break;
+              case GKE_LOCATION_TYPE_ZONE:
+                attrBuilder.put(CLOUD_AVAILABILITY_ZONE, attributesMap.get(GKE_CLUSTER_LOCATION));
+                break;
+              default:
+                // TODO: Figure out how to handle unexpected conditions like this
+                LOGGER.severe(
+                    String.format(
+                        "Unrecognized format for cluster location: %s",
+                        attributesMap.get(GKE_CLUSTER_LOCATION)));
+            }
+          }
+        });
   }
 
   /**
@@ -205,9 +218,17 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
    *     necessary keys.
    */
   private static void addGcrAttributes(
-      AttributesBuilder attrBuilder, Map<String, String> attributesMap) {
+      AttributesBuilder attrBuilder,
+      Map<String, String> attributesMap,
+      @Nullable String projectId) {
     attrBuilder.put(CLOUD_PLATFORM, GCP_CLOUD_RUN);
     addCommonAttributesForServerlessCompute(attrBuilder, attributesMap);
+    addCloudResourceId(
+        attrBuilder,
+        "//run.googleapis.com/projects/%s/locations/%s/services/%s",
+        projectId,
+        attributesMap.get(SERVERLESS_COMPUTE_CLOUD_REGION),
+        attributesMap.get(SERVERLESS_COMPUTE_NAME));
   }
 
   /**
@@ -218,9 +239,17 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
    *     necessary keys.
    */
   private static void addGcfAttributes(
-      AttributesBuilder attrBuilder, Map<String, String> attributesMap) {
+      AttributesBuilder attrBuilder,
+      Map<String, String> attributesMap,
+      @Nullable String projectId) {
     attrBuilder.put(CLOUD_PLATFORM, GCP_CLOUD_FUNCTIONS);
     addCommonAttributesForServerlessCompute(attrBuilder, attributesMap);
+    addCloudResourceId(
+        attrBuilder,
+        "//cloudfunctions.googleapis.com/projects/%s/locations/%s/functions/%s",
+        projectId,
+        attributesMap.get(SERVERLESS_COMPUTE_CLOUD_REGION),
+        attributesMap.get(SERVERLESS_COMPUTE_NAME));
   }
 
   /**
@@ -231,7 +260,9 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
    *     necessary keys.
    */
   private static void addGcrJobAttributes(
-      AttributesBuilder attrBuilder, Map<String, String> attributesMap) {
+      AttributesBuilder attrBuilder,
+      Map<String, String> attributesMap,
+      @Nullable String projectId) {
     attrBuilder.put(CLOUD_PLATFORM, GCP_CLOUD_RUN);
     Optional.ofNullable(attributesMap.get(SERVERLESS_COMPUTE_NAME))
         .ifPresent(name -> attrBuilder.put(FAAS_NAME, name));
@@ -240,25 +271,28 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
     Optional.ofNullable(attributesMap.get(SERVERLESS_COMPUTE_CLOUD_REGION))
         .ifPresent(cloudRegion -> attrBuilder.put(CLOUD_REGION, cloudRegion));
     Optional.ofNullable(attributesMap.get(GCR_JOB_EXECUTION_KEY))
-        .ifPresent(
-            jobExecutionKey ->
-                attrBuilder.put(IncubatingAttributes.GCP_CLOUD_RUN_JOB_EXECUTION, jobExecutionKey));
+        .ifPresent(jobExecutionKey ->
+            attrBuilder.put(IncubatingAttributes.GCP_CLOUD_RUN_JOB_EXECUTION, jobExecutionKey));
     Optional.ofNullable(attributesMap.get(GCR_JOB_TASK_INDEX))
-        .ifPresent(
-            jobTaskIndex -> {
-              try {
-                attrBuilder.put(
-                    IncubatingAttributes.GCP_CLOUD_RUN_JOB_TASK_INDEX,
-                    Integer.parseInt(jobTaskIndex));
-              } catch (NumberFormatException e) {
-                LOGGER.log(
-                    Level.WARNING,
-                    "Can't parse GCP Cloud Run job task index (CLOUD_RUN_TASK_INDEX): '"
-                        + jobTaskIndex
-                        + "'",
-                    e);
-              }
-            });
+        .ifPresent(jobTaskIndex -> {
+          try {
+            attrBuilder.put(
+                IncubatingAttributes.GCP_CLOUD_RUN_JOB_TASK_INDEX, Integer.parseInt(jobTaskIndex));
+          } catch (NumberFormatException e) {
+            LOGGER.log(
+                Level.WARNING,
+                "Can't parse GCP Cloud Run job task index (CLOUD_RUN_TASK_INDEX): '"
+                    + jobTaskIndex
+                    + "'",
+                e);
+          }
+        });
+    addCloudResourceId(
+        attrBuilder,
+        "//run.googleapis.com/projects/%s/locations/%s/jobs/%s",
+        projectId,
+        attributesMap.get(SERVERLESS_COMPUTE_CLOUD_REGION),
+        attributesMap.get(SERVERLESS_COMPUTE_NAME));
   }
 
   /**
@@ -280,9 +314,8 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
     Optional.ofNullable(attributesMap.get(GAE_CLOUD_REGION))
         .ifPresent(cloudRegion -> attrBuilder.put(CLOUD_REGION, cloudRegion));
     Optional.ofNullable(attributesMap.get(GAE_AVAILABILITY_ZONE))
-        .ifPresent(
-            cloudAvailabilityZone ->
-                attrBuilder.put(CLOUD_AVAILABILITY_ZONE, cloudAvailabilityZone));
+        .ifPresent(cloudAvailabilityZone ->
+            attrBuilder.put(CLOUD_AVAILABILITY_ZONE, cloudAvailabilityZone));
   }
 
   /**
@@ -304,5 +337,21 @@ public class GCPResourceProvider implements ConditionalResourceProvider {
         .ifPresent(zone -> attrBuilder.put(CLOUD_AVAILABILITY_ZONE, zone));
     Optional.ofNullable(attributesMap.get(SERVERLESS_COMPUTE_CLOUD_REGION))
         .ifPresent(region -> attrBuilder.put(CLOUD_REGION, region));
+  }
+
+  private static void addCloudResourceId(
+      AttributesBuilder attrBuilder,
+      String format,
+      @Nullable String projectId,
+      @Nullable String region,
+      @Nullable String name) {
+    if (projectId != null
+        && !projectId.isEmpty()
+        && region != null
+        && !region.isEmpty()
+        && name != null
+        && !name.isEmpty()) {
+      attrBuilder.put(CLOUD_RESOURCE_ID, String.format(format, projectId, region, name));
+    }
   }
 }

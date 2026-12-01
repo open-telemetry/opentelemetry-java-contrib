@@ -12,6 +12,9 @@ import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GAE_INSTANCE_I
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GAE_MODULE_NAME;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_AVAILABILITY_ZONE;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_CLOUD_REGION;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_NAME;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_REGION;
+import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_GROUP_MANAGER_ZONE;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_HOSTNAME;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_ID;
 import static io.opentelemetry.contrib.gcp.resource.AttributeKeys.GCE_INSTANCE_NAME;
@@ -37,6 +40,7 @@ import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOU
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PLATFORM;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_REGION;
+import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_RESOURCE_ID;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CloudPlatformIncubatingValues.GCP_APP_ENGINE;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CloudPlatformIncubatingValues.GCP_CLOUD_FUNCTIONS;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CloudPlatformIncubatingValues.GCP_CLOUD_RUN;
@@ -47,6 +51,9 @@ import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_
 import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_NAME;
 import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_VERSION;
 import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_CLOUD_RUN_JOB_EXECUTION;
+import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_NAME;
+import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_REGION;
+import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE;
 import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_GCE_INSTANCE_HOSTNAME;
 import static io.opentelemetry.semconv.incubating.GcpIncubatingAttributes.GCP_GCE_INSTANCE_NAME;
 import static io.opentelemetry.semconv.incubating.HostIncubatingAttributes.HOST_ID;
@@ -66,7 +73,11 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ServiceLoader;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class GCPResourceProviderTest {
   private static final String DUMMY_PROJECT_ID = "google-pid";
@@ -88,6 +99,9 @@ class GCPResourceProviderTest {
                 GCE_INSTANCE_NAME, "instance-name",
                 GCE_MACHINE_TYPE, "gce-m2",
                 GCE_INSTANCE_HOSTNAME, "instance-hostname"));
+    mockAttributes.put(GCE_INSTANCE_GROUP_MANAGER_NAME, null);
+    mockAttributes.put(GCE_INSTANCE_GROUP_MANAGER_ZONE, null);
+    mockAttributes.put(GCE_INSTANCE_GROUP_MANAGER_REGION, null);
     DetectedPlatform mockGCEPlatform = mock(DetectedPlatform.class);
     when(mockGCEPlatform.getSupportedPlatform())
         .thenReturn(GcpPlatformDetector.SupportedPlatform.GOOGLE_COMPUTE_ENGINE);
@@ -206,7 +220,47 @@ class GCPResourceProviderTest {
         .containsEntry(GCP_GCE_INSTANCE_HOSTNAME, detectedAttributes.get(GCE_INSTANCE_HOSTNAME))
         .containsEntry(HOST_TYPE, detectedAttributes.get(GCE_MACHINE_TYPE))
         .containsEntry(CLOUD_AVAILABILITY_ZONE, detectedAttributes.get(GCE_AVAILABILITY_ZONE))
-        .containsEntry(CLOUD_REGION, detectedAttributes.get(GCE_CLOUD_REGION));
+        .containsEntry(CLOUD_REGION, detectedAttributes.get(GCE_CLOUD_REGION))
+        .doesNotContainKey(CLOUD_RESOURCE_ID)
+        .doesNotContainKey(GCP_GCE_INSTANCE_GROUP_MANAGER_NAME)
+        .doesNotContainKey(GCP_GCE_INSTANCE_GROUP_MANAGER_REGION)
+        .doesNotContainKey(GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE);
+  }
+
+  @Test
+  void testGceResourceAttributesMappingWithZonalMig() {
+    GcpPlatformDetector mockDetector = mock(GcpPlatformDetector.class);
+    DetectedPlatform mockPlatform = generateMockGcePlatform();
+    mockPlatform.getAttributes().put(GCE_INSTANCE_GROUP_MANAGER_NAME, "my-zonal-mig");
+    mockPlatform.getAttributes().put(GCE_INSTANCE_GROUP_MANAGER_ZONE, "australia-southeast1-b");
+    when(mockDetector.detectPlatform()).thenReturn(mockPlatform);
+
+    Resource gotResource = new GCPResourceProvider(mockDetector).createResource(mockConfigProps);
+
+    assertThat(gotResource.getAttributes())
+        .hasSize(12)
+        .containsEntry(CLOUD_PLATFORM, GCP_COMPUTE_ENGINE)
+        .containsEntry(GCP_GCE_INSTANCE_GROUP_MANAGER_NAME, "my-zonal-mig")
+        .containsEntry(GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE, "australia-southeast1-b")
+        .doesNotContainKey(GCP_GCE_INSTANCE_GROUP_MANAGER_REGION);
+  }
+
+  @Test
+  void testGceResourceAttributesMappingWithRegionalMig() {
+    GcpPlatformDetector mockDetector = mock(GcpPlatformDetector.class);
+    DetectedPlatform mockPlatform = generateMockGcePlatform();
+    mockPlatform.getAttributes().put(GCE_INSTANCE_GROUP_MANAGER_NAME, "my-regional-mig");
+    mockPlatform.getAttributes().put(GCE_INSTANCE_GROUP_MANAGER_REGION, "australia-southeast1");
+    when(mockDetector.detectPlatform()).thenReturn(mockPlatform);
+
+    Resource gotResource = new GCPResourceProvider(mockDetector).createResource(mockConfigProps);
+
+    assertThat(gotResource.getAttributes())
+        .hasSize(12)
+        .containsEntry(CLOUD_PLATFORM, GCP_COMPUTE_ENGINE)
+        .containsEntry(GCP_GCE_INSTANCE_GROUP_MANAGER_NAME, "my-regional-mig")
+        .containsEntry(GCP_GCE_INSTANCE_GROUP_MANAGER_REGION, "australia-southeast1")
+        .doesNotContainKey(GCP_GCE_INSTANCE_GROUP_MANAGER_ZONE);
   }
 
   @Test
@@ -223,7 +277,8 @@ class GCPResourceProviderTest {
         .hasSize(6)
         .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID)
         .containsEntry(CLOUD_REGION, mockPlatform.getAttributes().get(GKE_CLUSTER_LOCATION))
-        .doesNotContainKey(CLOUD_AVAILABILITY_ZONE);
+        .doesNotContainKey(CLOUD_AVAILABILITY_ZONE)
+        .doesNotContainKey(CLOUD_RESOURCE_ID);
   }
 
   @Test
@@ -306,9 +361,12 @@ class GCPResourceProviderTest {
 
     verifyServerlessMapping(gotResource, mockPlatform);
     assertThat(gotResource.getAttributes())
-        .hasSize(8)
+        .hasSize(9)
         .containsEntry(CLOUD_PLATFORM, GCP_CLOUD_RUN)
-        .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID);
+        .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID)
+        .containsEntry(
+            CLOUD_RESOURCE_ID,
+            "//run.googleapis.com/projects/google-pid/locations/us-central1/services/serverless-app");
   }
 
   @Test
@@ -324,9 +382,12 @@ class GCPResourceProviderTest {
 
     verifyServerlessMapping(gotResource, mockPlatform);
     assertThat(gotResource.getAttributes())
-        .hasSize(8)
+        .hasSize(9)
         .containsEntry(CLOUD_PLATFORM, GCP_CLOUD_FUNCTIONS)
-        .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID);
+        .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID)
+        .containsEntry(
+            CLOUD_RESOURCE_ID,
+            "//cloudfunctions.googleapis.com/projects/google-pid/locations/us-central1/functions/serverless-app");
   }
 
   private static void verifyServerlessMapping(
@@ -353,10 +414,13 @@ class GCPResourceProviderTest {
     verify(mockPlatform, times(1)).getProjectId();
 
     assertThat(gotResource.getAttributes())
-        .hasSize(8)
+        .hasSize(9)
         .containsEntry(CLOUD_PROVIDER, GCP)
         .containsEntry(CLOUD_PLATFORM, GCP_CLOUD_RUN)
         .containsEntry(CLOUD_ACCOUNT_ID, DUMMY_PROJECT_ID)
+        .containsEntry(
+            CLOUD_RESOURCE_ID,
+            "//run.googleapis.com/projects/google-pid/locations/us-central1/jobs/serverless-job")
         .containsEntry(FAAS_NAME, detectedAttributes.get(SERVERLESS_COMPUTE_NAME))
         .containsEntry(FAAS_NAME, detectedAttributes.get(SERVERLESS_COMPUTE_NAME))
         .containsEntry(FAAS_INSTANCE, detectedAttributes.get(SERVERLESS_COMPUTE_INSTANCE_ID))
@@ -365,6 +429,82 @@ class GCPResourceProviderTest {
             GCP_CLOUD_RUN_JOB_TASK_INDEX,
             Integer.parseInt(detectedAttributes.get(GCR_JOB_TASK_INDEX)))
         .containsEntry(CLOUD_REGION, detectedAttributes.get(SERVERLESS_COMPUTE_CLOUD_REGION));
+  }
+
+  @ParameterizedTest
+  @MethodSource("provideMissingCloudResourceIdCases")
+  void testServerlessOmitsCloudResourceIdWhenComponentMissing(
+      GcpPlatformDetector.SupportedPlatform platform,
+      String projectId,
+      String region,
+      String name) {
+    GcpPlatformDetector mockDetector = mock(GcpPlatformDetector.class);
+    DetectedPlatform mockPlatform =
+        platform == GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_JOB
+            ? generateMockGcrJobPlatform()
+            : generateMockServerlessPlatform(platform);
+    when(mockPlatform.getProjectId()).thenReturn(projectId);
+    if (region == null) {
+      mockPlatform.getAttributes().remove(SERVERLESS_COMPUTE_CLOUD_REGION);
+    } else {
+      mockPlatform.getAttributes().put(SERVERLESS_COMPUTE_CLOUD_REGION, region);
+    }
+    if (name == null) {
+      mockPlatform.getAttributes().remove(SERVERLESS_COMPUTE_NAME);
+    } else {
+      mockPlatform.getAttributes().put(SERVERLESS_COMPUTE_NAME, name);
+    }
+    when(mockDetector.detectPlatform()).thenReturn(mockPlatform);
+
+    Resource gotResource = new GCPResourceProvider(mockDetector).createResource(mockConfigProps);
+
+    assertThat(gotResource.getAttributes())
+        .containsEntry(CLOUD_PROVIDER, GCP)
+        .doesNotContainKey(CLOUD_RESOURCE_ID);
+  }
+
+  private static Stream<Arguments> provideMissingCloudResourceIdCases() {
+    return Stream.of(
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN,
+            DUMMY_PROJECT_ID,
+            null,
+            "serverless-app"),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN,
+            DUMMY_PROJECT_ID,
+            "",
+            "serverless-app"),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN,
+            DUMMY_PROJECT_ID,
+            "us-central1",
+            null),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN,
+            "",
+            "us-central1",
+            "serverless-app"),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_JOB,
+            DUMMY_PROJECT_ID,
+            null,
+            "serverless-job"),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_JOB,
+            DUMMY_PROJECT_ID,
+            "us-central1",
+            ""),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_FUNCTIONS,
+            DUMMY_PROJECT_ID,
+            null,
+            "serverless-app"),
+        Arguments.of(
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_FUNCTIONS,
+            null,
+            "us-central1",
+            "serverless-app"));
   }
 
   @Test
@@ -400,7 +540,8 @@ class GCPResourceProviderTest {
         .containsEntry(FAAS_VERSION, detectedAttributes.get(GAE_APP_VERSION))
         .containsEntry(FAAS_INSTANCE, detectedAttributes.get(GAE_INSTANCE_ID))
         .containsEntry(CLOUD_AVAILABILITY_ZONE, detectedAttributes.get(GAE_AVAILABILITY_ZONE))
-        .containsEntry(CLOUD_REGION, detectedAttributes.get(GAE_CLOUD_REGION));
+        .containsEntry(CLOUD_REGION, detectedAttributes.get(GAE_CLOUD_REGION))
+        .doesNotContainKey(CLOUD_RESOURCE_ID);
   }
 
   @Test

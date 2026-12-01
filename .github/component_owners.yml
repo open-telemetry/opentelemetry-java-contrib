@@ -54,9 +54,6 @@ components:
     - dsgrieve
   jfr-events:
     - sfriberg
-  jmx-metrics:
-    - breedx-splk
-    - sylvainjuge
   jmx-scraper:
     - breedx-splk
     - robsunday
@@ -78,6 +75,7 @@ components:
     - laurit
   runtime-attach:
     - jeanbisutti
+    - sylvainjuge
   samplers:
     - trask
     - jack-berg

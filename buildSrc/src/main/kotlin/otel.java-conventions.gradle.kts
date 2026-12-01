@@ -130,7 +130,7 @@ plugins.withId("otel.publish-conventions") {
   }
 }
 
-val dependencyManagement by configurations.creating {
+val dependencyManagement = configurations.create("dependencyManagement") {
   isCanBeConsumed = false
   isCanBeResolved = false
 }
@@ -149,16 +149,18 @@ dependencies {
   compileOnly("com.google.errorprone:error_prone_annotations")
 }
 
+val testcontainersBom = "org.testcontainers:testcontainers-bom:2.0.5"
+val armeriaBom = "com.linecorp.armeria:armeria-bom:1.43.1"
+
 testing {
   suites.withType(JvmTestSuite::class).configureEach {
-    useJUnitJupiter("5.14.4")
+    useJUnitJupiter("5.14.5")
 
     dependencies {
       implementation(project())
 
-      implementation(enforcedPlatform("org.testcontainers:testcontainers-bom:2.0.2"))
-      implementation(enforcedPlatform("com.google.guava:guava-bom:33.5.0-jre"))
-      implementation(enforcedPlatform("com.linecorp.armeria:armeria-bom:1.34.0"))
+      implementation(enforcedPlatform(testcontainersBom))
+      implementation(enforcedPlatform(armeriaBom))
 
       compileOnly("com.google.auto.value:auto-value-annotations")
       compileOnly("com.google.errorprone:error_prone_annotations")

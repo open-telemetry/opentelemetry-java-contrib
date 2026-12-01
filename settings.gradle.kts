@@ -4,7 +4,7 @@ pluginManagement {
   plugins {
     id("com.gradleup.shadow") version "9.6.1"
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
-    id("com.gradle.develocity") version "4.6.0"
+    id("com.gradle.develocity") version "4.6.1"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
   }
 }
@@ -92,7 +92,6 @@ include(":disk-buffering")
 include(":ibm-mq-metrics")
 include(":jfr-events")
 include(":jfr-connection")
-include(":jmx-metrics")
 include(":jmx-scraper")
 include(":jmx-scraper:test-app")
 include(":jmx-scraper:test-webapp")

@@ -9,7 +9,7 @@ otelJava.moduleName.set("io.opentelemetry.contrib.compressor.zstd")
 dependencies {
   api("io.opentelemetry:opentelemetry-sdk-common")
 
-  implementation("com.github.luben:zstd-jni:1.5.7-21")
+  implementation("com.github.luben:zstd-jni:1.6.0-1")
 
   testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
   testImplementation("io.opentelemetry:opentelemetry-exporter-otlp")

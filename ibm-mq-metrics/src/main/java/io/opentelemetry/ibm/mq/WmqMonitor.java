@@ -40,6 +40,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** Connects to the configured IBM MQ queue managers and runs the metric collectors against each. */
 public final class WmqMonitor {
 
   private static final Logger logger = LoggerFactory.getLogger(WmqMonitor.class);
@@ -69,16 +70,16 @@ public final class WmqMonitor {
     this.metricsConfig = new MetricsConfig(config);
     this.threadPool = threadPool;
 
-    jobs.add(new QueueManagerMetricsCollector(producer));
-    jobs.add(new InquireQueueManagerCmdCollector(producer));
-    jobs.add(new ChannelMetricsCollector(producer));
-    jobs.add(new InquireChannelCmdCollector(producer));
-    jobs.add(new QueueMetricsCollector(producer, threadPool, config));
-    jobs.add(new ListenerMetricsCollector(producer));
-    jobs.add(new TopicMetricsCollector(producer));
-    jobs.add(new ReadConfigurationEventQueueCollector(producer));
-    jobs.add(new PerformanceEventQueueCollector(producer));
-    jobs.add(new QueueManagerEventCollector(producer));
+    jobs.add(new QueueManagerMetricsCollector());
+    jobs.add(new InquireQueueManagerCmdCollector());
+    jobs.add(new ChannelMetricsCollector());
+    jobs.add(new InquireChannelCmdCollector());
+    jobs.add(new QueueMetricsCollector(threadPool, config));
+    jobs.add(new ListenerMetricsCollector());
+    jobs.add(new TopicMetricsCollector());
+    jobs.add(new ReadConfigurationEventQueueCollector());
+    jobs.add(new PerformanceEventQueueCollector());
+    jobs.add(new QueueManagerEventCollector());
   }
 
   public void run() {
@@ -140,32 +141,28 @@ public final class WmqMonitor {
       MQQueueManager mqQueueManager, QueueManager queueManager, PCFMessageAgent agent) {
     logger.debug("Queueing {} jobs", jobs.size());
     MetricsCollectorContext context =
-        new MetricsCollectorContext(queueManager, agent, mqQueueManager, this.metricsConfig);
+        new MetricsCollectorContext(
+            queueManager, agent, mqQueueManager, this.metricsConfig, this.producer);
     List<Callable<Void>> tasks = new ArrayList<>();
     for (Consumer<MetricsCollectorContext> collector : jobs) {
-      tasks.add(
-          () -> {
-            try {
-              long startTime = System.currentTimeMillis();
-              collector.accept(context);
-              long diffTime = System.currentTimeMillis() - startTime;
-              if (diffTime > 60000L) {
-                logger.warn(
-                    "{} Task took {} ms to complete",
-                    collector.getClass().getSimpleName(),
-                    diffTime);
-              } else {
-                logger.debug(
-                    "{} Task took {} ms to complete",
-                    collector.getClass().getSimpleName(),
-                    diffTime);
-              }
-            } catch (RuntimeException e) {
-              logger.error(
-                  "Error while running task name = {}", collector.getClass().getSimpleName(), e);
-            }
-            return null;
-          });
+      tasks.add(() -> {
+        try {
+          long startTime = System.currentTimeMillis();
+          collector.accept(context);
+          long diffTime = System.currentTimeMillis() - startTime;
+          if (diffTime > 60000L) {
+            logger.warn(
+                "{} Task took {} ms to complete", collector.getClass().getSimpleName(), diffTime);
+          } else {
+            logger.debug(
+                "{} Task took {} ms to complete", collector.getClass().getSimpleName(), diffTime);
+          }
+        } catch (RuntimeException e) {
+          logger.error(
+              "Error while running task name = {}", collector.getClass().getSimpleName(), e);
+        }
+        return null;
+      });
     }
 
     try {
