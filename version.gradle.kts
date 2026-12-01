@@ -1,6 +1,6 @@
 val stableVersion = "1.64.0-SNAPSHOT"
 val alphaVersion = "1.64.0-alpha-SNAPSHOT"
-val apidiffBaselineVersion = "1.62.1"
+val apidiffBaselineVersion = "1.63.0"
 extra["tagVersion"] = "v$stableVersion"
 
 allprojects {
