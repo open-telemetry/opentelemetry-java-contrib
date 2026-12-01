@@ -2,11 +2,51 @@
 
 ## Unreleased
 
-### JMX metrics
+### :warning: Breaking changes
 
-- Remove the deprecated `jmx-metrics` (JMX Gatherer) module. Use the
+- JMX metrics: remove the deprecated `jmx-metrics` (JMX Gatherer) module. Use the
   [JMX Scraper](https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/jmx-scraper/README.md) instead, see the
   [migration guide](https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/jmx-scraper/README.md#migration-from-jmx-gatherer).
+  ([#3206](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3206))
+
+### AWS resources
+
+- Update the schema URL of the resource detectors to `1.40.0`.
+  ([#3234](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3234))
+
+### CloudFoundry resources
+
+- Update the schema URL of the resource detector to `1.40.0`.
+  ([#3234](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3234))
+
+### Disk buffering
+
+- Fix the retry logic in the explicit deletion example in the README.
+  ([#3218](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3218))
+
+### GCP resources
+
+- Populate `cloud.resource_id` on Cloud Run and Cloud Functions.
+  ([#3229](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3229))
+- Detect GCE managed instance group attributes.
+  ([#3235](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3235))
+
+### IBM MQ metrics
+
+- Apply the OTLP exporter configuration from the YAML config file.
+  ([#3224](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3224))
+- Pass the `MetricProducer` via the `MetricsCollectorContext` instead of caching it in the
+  collector classes.
+  ([#3225](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3225))
+- Check that a metric is enabled before recording it.
+  ([#3238](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3238))
+- Set a default batch size for metrics exported by the scraper.
+  ([#3237](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3237))
+
+### OpAMP client
+
+- Send the initial full status in the first WebSocket message.
+  ([#3213](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3213))
 
 ## Version 1.62.1 (2026-11-06)
 
