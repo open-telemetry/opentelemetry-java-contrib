@@ -24,7 +24,7 @@ public class MessageFilterTest {
   void testMessageFilterWithQueueNames() throws PCFException {
 
     ExcludeFilters filter = new ExcludeFilters();
-    filter.setType("STARTSWITH");
+    filter.setType(FilterType.STARTSWITH);
     Set<String> values = new HashSet<>();
     values.add("FOO");
     values.add("BAR");
