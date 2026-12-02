@@ -8,6 +8,7 @@ description: >-
 source_path: span-stacktrace
 component_types:
   - library
+  - agent-extension
 docs_url: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/span-stacktrace/README.md#usage-and-configuration
 usage: >-
   With the OpenTelemetry Java agent, load the artifact as an extension via
