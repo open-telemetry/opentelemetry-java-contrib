@@ -32,7 +32,12 @@ The following OpenTelemetry semantic conventions will be detected:
 | gcp.cloud_run.job.execution           |                                              |                                                        |                                                  | auto                                                     |                                                                          |                                                                                         |                                                                                  |                                                |
 | gcp.cloud_run.job.task_index          |                                              |                                                        |                                                  | auto                                                     |                                                                          |                                                                                         |                                                                                  |                                                |
 
-Note: [Cloud Run functions](https://cloud.google.com/run/docs/functions/comparison) (formerly Cloud Functions 2nd gen) are deployed as Cloud Run services and are therefore detected identically to `GCR Service` (emitting `cloud.platform = gcp_cloud_run` and `//run.googleapis.com/.../services/...` as `cloud.resource_id`). Only [Cloud Run functions (1st gen)](https://cloud.google.com/functions/1stgendocs/concepts/overview) are detected as `GCF (1st gen)` (`gcp_cloud_functions`).
+Note: [Cloud Run functions](https://cloud.google.com/run/docs/functions/comparison)
+(formerly Cloud Functions 2nd gen) are deployed as Cloud Run services and are therefore
+detected identically to `GCR Service` (emitting `cloud.platform = gcp_cloud_run` and
+`//run.googleapis.com/.../services/...` as `cloud.resource_id`). Only
+[Cloud Run functions (1st gen)](https://cloud.google.com/functions/1stgendocs/concepts/overview)
+are detected as `GCF (1st gen)` (`gcp_cloud_functions`).
 
 ## Setting Kubernetes attributes
 
