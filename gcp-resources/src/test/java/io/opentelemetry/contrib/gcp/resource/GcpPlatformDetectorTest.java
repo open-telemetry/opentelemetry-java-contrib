@@ -359,6 +359,63 @@ class GcpPlatformDetectorTest {
         detector.detectPlatform().getAttributes());
   }
 
+  @ParameterizedTest
+  @MethodSource("providePlatformPrecedenceOverFunctionTarget")
+  void testPlatformEnvVarsTakePrecedenceOverFunctionTarget(
+      String platformEnvVar,
+      String platformEnvValue,
+      GcpPlatformDetector.SupportedPlatform expectedPlatform) {
+    envVars.put("FUNCTION_TARGET", "cloud-function-hello");
+    envVars.put("K_SERVICE", "cloud-function-hello");
+    envVars.put(platformEnvVar, platformEnvValue);
+
+    TestUtils.stubEndpoint("/project/project-id", "test-pid");
+    TestUtils.stubEndpoint("/instance/zone", "country-region-zone");
+    TestUtils.stubEndpoint("/instance/region", "projects/123456789/regions/us-central1");
+    TestUtils.stubEndpoint("/instance/id", "test-instance-id");
+
+    GcpPlatformDetector detector =
+        new GcpPlatformDetector(mockMetadataConfig, new EnvVarMock(envVars));
+
+    assertEquals(expectedPlatform, detector.detectPlatform().getSupportedPlatform());
+  }
+
+  private static Stream<Arguments> providePlatformPrecedenceOverFunctionTarget() {
+    return Stream.of(
+        Arguments.of(
+            "CLOUD_RUN_JOB",
+            "cloud-run-hello-job",
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_JOB),
+        Arguments.of(
+            "CLOUD_RUN_WORKER_POOL",
+            "cloud-run-hello-worker-pool",
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_WORKER_POOL),
+        Arguments.of(
+            "CLOUD_RUN_INSTANCE",
+            "cloud-run-hello-instance",
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_CLOUD_RUN_INSTANCE),
+        Arguments.of(
+            "GAE_SERVICE",
+            "app-engine-hello",
+            GcpPlatformDetector.SupportedPlatform.GOOGLE_APP_ENGINE));
+  }
+
+  @Test
+  void testFunctionTargetWithoutKServiceDefaultsToGce() {
+    envVars.put("FUNCTION_TARGET", "cloud-function-hello");
+
+    TestUtils.stubEndpoint("/project/project-id", "GCE-pid");
+    TestUtils.stubEndpoint("/instance/zone", "country-gce_region-gce_zone");
+    TestUtils.stubEndpoint("/instance/id", "GCE-instance-id");
+
+    GcpPlatformDetector detector =
+        new GcpPlatformDetector(mockMetadataConfig, new EnvVarMock(envVars));
+
+    assertEquals(
+        GcpPlatformDetector.SupportedPlatform.GOOGLE_COMPUTE_ENGINE,
+        detector.detectPlatform().getSupportedPlatform());
+  }
+
   /** Google Cloud Run Tests (Service) * */
   @Test
   void testGCFResourceWithCloudRunAttributesSucceeds() {

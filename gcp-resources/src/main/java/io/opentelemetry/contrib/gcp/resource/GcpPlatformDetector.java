@@ -35,20 +35,19 @@ class GcpPlatformDetector {
     if (!isRunningOnGcp()) {
       return SupportedPlatform.UNKNOWN_PLATFORM;
     }
-    // Note: Order of detection matters here
+    // Note: Order of detection matters here. Check platform-guaranteed environment variables
+    // before FUNCTION_TARGET, which can be baked into Functions Framework / buildpack images
+    // or set by users. Cloud Run functions run as Cloud Run services and set both
+    // K_CONFIGURATION and FUNCTION_TARGET, whereas Cloud Run functions (1st gen) set
+    // FUNCTION_TARGET and K_SERVICE without K_CONFIGURATION.
+    // See:
+    // https://cloud.google.com/run/docs/container-contract#services-env-vars
+    // https://cloud.google.com/run/docs/configuring/services/environment-variables#reserved
+    // https://cloud.google.com/functions/1stgendocs/configuring/env-var#runtime_environment_variables_set_automatically
     if (environmentVariables.get("KUBERNETES_SERVICE_HOST") != null) {
       return SupportedPlatform.GOOGLE_KUBERNETES_ENGINE;
     } else if (environmentVariables.get("K_CONFIGURATION") != null) {
-      // Check K_CONFIGURATION before FUNCTION_TARGET: Cloud Run functions run as Cloud Run
-      // services and set both K_CONFIGURATION and FUNCTION_TARGET, whereas Cloud Run functions
-      // (1st gen) set FUNCTION_TARGET without K_CONFIGURATION.
-      // See:
-      // https://cloud.google.com/run/docs/container-contract#services-env-vars
-      // https://cloud.google.com/run/docs/configuring/services/environment-variables#reserved
-      // https://cloud.google.com/functions/1stgendocs/configuring/env-var#runtime_environment_variables_set_automatically
       return SupportedPlatform.GOOGLE_CLOUD_RUN;
-    } else if (environmentVariables.get("FUNCTION_TARGET") != null) {
-      return SupportedPlatform.GOOGLE_CLOUD_FUNCTIONS;
     } else if (environmentVariables.get("CLOUD_RUN_JOB") != null) {
       return SupportedPlatform.GOOGLE_CLOUD_RUN_JOB;
     } else if (environmentVariables.get("CLOUD_RUN_WORKER_POOL") != null) {
@@ -57,6 +56,9 @@ class GcpPlatformDetector {
       return SupportedPlatform.GOOGLE_CLOUD_RUN_INSTANCE;
     } else if (environmentVariables.get("GAE_SERVICE") != null) {
       return SupportedPlatform.GOOGLE_APP_ENGINE;
+    } else if (environmentVariables.get("FUNCTION_TARGET") != null
+        && environmentVariables.get("K_SERVICE") != null) {
+      return SupportedPlatform.GOOGLE_CLOUD_FUNCTIONS;
     }
     return SupportedPlatform.GOOGLE_COMPUTE_ENGINE; // default to GCE
   }
