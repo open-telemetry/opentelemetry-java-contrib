@@ -20,4 +20,5 @@ For a sample usage, see `KafkaSpanExporterIntegrationTest`.
 * [Alessandro Vermeulen](https://github.com/spockz)
 * [Vincent Free](https://github.com/vincentfree)
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

@@ -8,8 +8,9 @@ The JMX MBeans and their metric mappings are defined in YAML and reuse implement
 
 ## Release
 
-This project is released as part of the [OpenTelemetry Java Contrib](https://github.com/open-telemetry/opentelemetry-java-contrib) project.
-The latest release is available from:
+This project is released as part of the
+[OpenTelemetry Java Contrib](https://github.com/open-telemetry/opentelemetry-java-contrib) project. The latest release
+is available from:
 
 * [GitHub Release assets](https://github.com/open-telemetry/opentelemetry-java-contrib/releases/latest/download/opentelemetry-jmx-scraper.jar)
 * [Maven Central](https://central.sonatype.com/artifact/io.opentelemetry.contrib/opentelemetry-jmx-scraper)
@@ -69,7 +70,8 @@ If there is a need to override existing ready-to-use metrics or to keep control
 of the metrics definitions, using a custom YAML definition with
 `otel.jmx.config` is the recommended option.
 
-Supported values for `otel.jmx.target.system` and support for `otel.jmx.target.source` and links to the metrics definitions:
+Supported values for `otel.jmx.target.system` and support for `otel.jmx.target.source` and links to the metrics
+definitions:
 
 | `otel.jmx.target.system` | description           | `legacy`                                                        | `instrumentation`                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------ | --------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,7 +109,9 @@ Setting the value of `otel.jmx.target.source` allows to fit the following use-ca
   and supported `otel.jmx.target.system` values will update with that
   dependency.
 
-The following [SDK configuration options](https://opentelemetry.io/docs/languages/java/configuration/#environment-variables-and-system-properties) are also relevant
+The following
+[SDK configuration options](https://opentelemetry.io/docs/languages/java/configuration/#environment-variables-and-system-properties)
+are also relevant
 
 | config option                 | default value   | description                                                                                                                                                                                                                                                                             |
 | ----------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,8 +164,9 @@ java -cp scraper.jar:jboss-client.jar io.opentelemetry.contrib.jmxscraper.JmxScr
 
 ## Migration from JMX Gatherer
 
-The JMX Scraper replaces the [JMX Gatherer](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/v1.62.0/jmx-metrics) tool and
-thus share most features and configuration with it.
+The JMX Scraper replaces the
+[JMX Gatherer](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/v1.62.0/jmx-metrics) tool and thus
+share most features and configuration with it.
 
 Features not supported:
 
@@ -170,19 +175,22 @@ Features not supported:
   `otel.jmx.config` configuration option.
 * Ability to export to prometheus collector, only the OTLP exporter is included.
 
-The YAML-based implementation is provided by [java instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics)
+The YAML-based implementation is provided by
+[java instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics)
 and thus should be used for syntax details and documentation.
 
 Like with the JMX Gatherer, the selection of provided metrics is still done
 with the `otel.jmx.target.system` configuration option.
 
-However, there is now two distinct sets of metrics to select from using the `otel.jmx.target.source` configuration option:
+However, there is now two distinct sets of metrics to select from using the `otel.jmx.target.source` configuration
+option:
 
 * `legacy`: [metrics definitions](./src/main/resources) equivalent to JMX
   Gatherer definitions, to help transition and preserve compatibility
-* `instrumentation`: [metrics definitions inherited from instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/),
-  which are now used as a reference for JMX metrics and aim to better align
-  with [metrics semantic conventions](https://opentelemetry.io/docs/specs/semconv/general/metrics/).
+* `instrumentation`:
+  [metrics definitions inherited from instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/),
+  which are now used as a reference for JMX metrics and aim to better align with
+  [metrics semantic conventions](https://opentelemetry.io/docs/specs/semconv/general/metrics/).
 
 In both cases, the metrics definitions themselves are embedded in the JMX Scraper binary, thus they
 will only change if the release version of the JMX Scraper binary changes.
@@ -218,4 +226,5 @@ comments on the minor differences from JMX Gatherer Groovy definitions.
 * [Robert Niedziela](https://github.com/robsunday), Splunk
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

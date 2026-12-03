@@ -65,8 +65,8 @@ that all signals are automatically stored as they are created.
 
 * For a span storage, use
   a [SpanToDiskExporter](src/main/java/io/opentelemetry/contrib/disk/buffering/exporters/SpanToDiskExporter.java).
-* For a log storage, use
-  a [LogRecordToDiskExporter](src/main/java/io/opentelemetry/contrib/disk/buffering/exporters/LogRecordToDiskExporter.java).
+* For a log storage, use a
+  [LogRecordToDiskExporter](src/main/java/io/opentelemetry/contrib/disk/buffering/exporters/LogRecordToDiskExporter.java).
 * For a metric storage, use
   a [MetricToDiskExporter](src/main/java/io/opentelemetry/contrib/disk/buffering/exporters/MetricToDiskExporter.java).
 
@@ -224,4 +224,5 @@ already exists, in which case the leftover is dropped), so buffered data is pres
 * [Cesar Munoz](https://github.com/LikeTheSalad), Elastic
 * [Jason Plumb](https://github.com/breedx-splk), Splunk
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

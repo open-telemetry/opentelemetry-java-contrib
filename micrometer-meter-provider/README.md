@@ -60,4 +60,5 @@ ObservableDoubleGauge gauge = meter.gaugeBuilder("my.gauge")
 
 * [Justin Spindler](https://github.com/HaloFour), Comcast
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

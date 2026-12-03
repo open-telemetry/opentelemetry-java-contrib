@@ -195,7 +195,8 @@ health indicators as OpenTelemetry metrics.
 
 ### Otel CLI
 
-The [`otel-cli`](https://github.com/equinix-labs/otel-cli) is a command line wrapper to observe the execution of a shell command as an OpenTelemetry trace.
+The [`otel-cli`](https://github.com/equinix-labs/otel-cli) is a command line wrapper to observe the execution of a shell
+command as an OpenTelemetry trace.
 
 ## Instrumenting Maven Mojos for better visibility in Maven builds
 
@@ -206,12 +207,12 @@ Common instrumentation patterns include:
 * Adding contextual data as attributes on the spans created by the OpenTelemetry Maven Extension,
 * Creating additional sub spans to breakdown long mojo goal executions in finer grained steps
 
-Note that the instrumentation of a plugin is enabled when the OpenTelemetry Maven extension is added to the build and activated.
-Otherwise, the instrumentation of the Maven plugin is noop.
+Note that the instrumentation of a plugin is enabled when the OpenTelemetry Maven extension is added to the build and
+activated. Otherwise, the instrumentation of the Maven plugin is noop.
 
-It is recommended to enrich spans using the [OpenTelemetry Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/)
-to improve the visualization and analysis in Observability products.
-The HTTP and database client
+It is recommended to enrich spans using the
+[OpenTelemetry Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/) to improve the
+visualization and analysis in Observability products. The HTTP and database client
 [semantic conventions](https://github.com/open-telemetry/semantic-conventions)
 are particularly useful when invoking external systems.
 
@@ -268,4 +269,5 @@ public class TestMojo extends AbstractMojo {
 * [Cyrille Le Clerc](https://github.com/cyrille-leclerc), Grafana Labs
 * [Ken Finnigan](https://github.com/kenfinnigan), Workday
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

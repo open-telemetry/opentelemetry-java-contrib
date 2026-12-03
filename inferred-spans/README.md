@@ -28,7 +28,8 @@ Add the following dependency to your project:
 
 ### Autoconfiguration
 
-This extension supports [autoconfiguration](https://github.com/open-telemetry/opentelemetry-java/tree/main/sdk-extensions/autoconfigure).
+This extension supports
+[autoconfiguration](https://github.com/open-telemetry/opentelemetry-java/tree/main/sdk-extensions/autoconfigure).
 
 So if you are using an autoconfigured OpenTelemetry SDK, you'll only need to add
 this extension to your class path and configure it via system properties or
@@ -81,7 +82,8 @@ For example, `otel.inferred.spans.sampling.interval` becomes `sampling_interval`
 
 ### Manual SDK setup
 
-If you manually set-up your `OpenTelemetrySDK`, you need to create and register an `InferredSpansProcessor` with your `TracerProvider`:
+If you manually set-up your `OpenTelemetrySDK`, you need to create and register an `InferredSpansProcessor` with your
+`TracerProvider`:
 
 ```java
 InferredSpansProcessor inferredSpans = InferredSpansProcessor.builder()
@@ -136,8 +138,8 @@ The `setTracerProvider(..)` call shown at the end may be omitted, in that case
   are too many threads actively running transactions or if there's a traffic
   spike, the interval can be lower.
 
-* As a result of the above, some transactions don't contain inferred spans, even if their duration is longer than `otel.inferred.spans.sampling.interval`.
-  Log:
+* As a result of the above, some transactions don't contain inferred spans, even if their duration is longer than
+  `otel.inferred.spans.sampling.interval`. Log:
 
   ```text
   DEBUG Created no spans for thread {} (count={})
@@ -242,4 +244,5 @@ In this screenshot, we can see several problems at once
 * [Jonas Kunz](https://github.com/jonaskunz), Elastic
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

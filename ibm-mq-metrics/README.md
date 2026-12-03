@@ -147,10 +147,11 @@ command, chg permission is needed.
 
 _Note: The following is only needed for versions of Java 8 before 8u161._
 
-1. Configure the IBM SSL Cipher Suite in the config.yml.
-   Note that, to use some CipherSuites the unrestricted policy needs to be configured in JRE.
-   Please visit [this link](http://www.ibm.com/support/knowledgecenter/SSYKE2_8.0.0/com.ibm.java.security.component.80.doc/security-component/sdkpolicyfiles.html)
-   for more details. For Oracle JRE, please update with [JCE Unlimited Strength Jurisdiction Policy](http://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html).
+1. Configure the IBM SSL Cipher Suite in the config.yml. Note that, to use some CipherSuites the unrestricted policy
+   needs to be configured in JRE. Please visit
+   [this link](http://www.ibm.com/support/knowledgecenter/SSYKE2_8.0.0/com.ibm.java.security.component.80.doc/security-component/sdkpolicyfiles.html)
+   for more details. For Oracle JRE, please update with
+   [JCE Unlimited Strength Jurisdiction Policy](http://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html).
    The download includes a readme file with instructions on how to apply these files to JRE.
 
 2. Please add the following JVM arguments to the MA startup command or script.
@@ -198,7 +199,8 @@ Configure the monitor by copying and editing `config.yml`.
 
 ### Monitoring Workings - Internals
 
-This software extracts metrics through [PCF framework](https://www.ibm.com/docs/en/ibm-mq/8.0.0?topic=tasks-introduction-programmable-command-formats).
+This software extracts metrics through
+[PCF framework](https://www.ibm.com/docs/en/ibm-mq/8.0.0?topic=tasks-introduction-programmable-command-formats).
 [A complete list of PCF commands are listed here](https://www.ibm.com/support/knowledgecenter/SSFKSJ_7.5.0/com.ibm.mq.ref.adm.doc/q086870_.htm).
 Each queue manager has an administration queue with a standard queue name and
 the extension sends PCF command messages to that queue. On Windows and Unix platforms, the PCF
@@ -216,33 +218,28 @@ See [docs/metrics.md](docs/metrics.md).
 
 ## Troubleshooting
 
-1. Error `Completion Code '2', Reason '2495'`
-   Normally this error occurs if the environment variables are not set up
+1. Error `Completion Code '2', Reason '2495'` Normally this error occurs if the environment variables are not set up
    correctly for this extension to work in Bindings Mode.
 
-   If you are seeing
-   `Failed to load the WebSphere MQ native JNI library: 'mqjbnd'`, please add
-   the following JVM argument when starting the MA.
+   If you are seeing `Failed to load the WebSphere MQ native JNI library: 'mqjbnd'`, please add the following JVM
+   argument when starting the MA.
 
-   `-Djava.library.path=<path to libmqjbnd.so>`
-   For example, on Unix it could be `-Djava.library.path=/opt/mqm/java/lib64`
-   for 64-bit or `-Djava.library.path=/opt/mqm/java/lib` for 32-bit OS.
+   `-Djava.library.path=<path to libmqjbnd.so>` For example, on Unix it could be
+   `-Djava.library.path=/opt/mqm/java/lib64` for 64-bit or `-Djava.library.path=/opt/mqm/java/lib` for 32-bit OS.
 
    Sometimes you also have run the setmqenv script before using the above jvm argument to start the machine agent.
 
    . /opt/mqm/bin/setmqenv -s
 
-   For more details, please check this [doc](https://www.ibm.com/support/knowledgecenter/en/SSFKSJ_7.1.0/com.ibm.mq.doc/zr00610_.htm)
+   For more details, please check this
+   [doc](https://www.ibm.com/support/knowledgecenter/en/SSFKSJ_7.1.0/com.ibm.mq.doc/zr00610_.htm)
 
-   This might occur for various reasons, from incorrect installation to
-   applying IBM Fix Packs, but most often it happens when you are trying to
-   connect in `Bindings` mode and the machine agent is not on the same machine
-   where the WMQ server is running.
-   If you want to connect to a WMQ server from a remote machine, use `Client`
-   mode.
+   This might occur for various reasons, from incorrect installation to applying IBM Fix Packs, but most often it
+   happens when you are trying to connect in `Bindings` mode and the machine agent is not on the same machine where the
+   WMQ server is running. If you want to connect to a WMQ server from a remote machine, use `Client` mode.
 
-   Another way to get around this issue is to avoid using Bindings mode.
-   Connect using CLIENT transport type from a remote box.
+   Another way to get around this issue is to avoid using Bindings mode. Connect using CLIENT transport type from a
+   remote box.
 
 2. Error `Completion Code '2', Reason '2035'`
    This could happen for various reasons but for most of the cases, for **Client** mode the
@@ -261,10 +258,9 @@ See [docs/metrics.md](docs/metrics.md).
    not have unlimited jurisdiction policy files enabled.
    Please check the SSL Support section.
 
-5. If you are seeing `NoClassDefFoundError` or `ClassNotFoundException` for an
-   MQ dependency even after providing the correct path in `monitor.xml`, try
-   copying all required jars into `WMQMonitor` (`MAHome/monitors/WMQMonitor`)
-   and provide the classpath in `monitor.xml` like below:
+5. If you are seeing `NoClassDefFoundError` or `ClassNotFoundException` for an MQ dependency even after providing the
+   correct path in `monitor.xml`, try copying all required jars into `WMQMonitor` (`MAHome/monitors/WMQMonitor`) and
+   provide the classpath in `monitor.xml` like below:
 
    ```text
     <classpath>opentelemetry-ibm-mq-monitoring-<version>-all.jar;com.ibm.mq.allclient.jar</classpath>
@@ -281,4 +277,5 @@ See [docs/metrics.md](docs/metrics.md).
 * [Antoine Toulme](https://github.com/atoulme), Splunk
 * [Jason Plumb](https://github.com/breedx-splk), Splunk
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

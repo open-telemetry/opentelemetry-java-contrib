@@ -25,4 +25,5 @@ Create JFR events that can be recorded and viewed in Java Mission Control (JMC).
 
 * [Staffan Friberg](https://github.com/sfriberg)
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

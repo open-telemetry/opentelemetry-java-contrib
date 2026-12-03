@@ -17,7 +17,9 @@ Pull requests for bug fixes are always welcome!
 
 ## Adding or owning a component
 
-New components require maintainer agreement on scope, a maintenance plan, and at least two active owners. Read the [component maintenance policy](MAINTENANCE.md) before proposing a component or volunteering as an owner. It defines owner responsibilities, removal criteria, and what happens when a component lacks enough owners.
+New components require maintainer agreement on scope, a maintenance plan, and at least two active owners. Read the
+[component maintenance policy](MAINTENANCE.md) before proposing a component or volunteering as an owner. It defines
+owner responsibilities, removal criteria, and what happens when a component lacks enough owners.
 
 ## Building and Testing
 
@@ -37,7 +39,8 @@ To run the tests:
 
 ## Markdown linting
 
-This repository uses [rumdl](https://rumdl.dev/) via [Flint](https://github.com/grafana/flint), managed by [mise](https://github.com/jdx/mise).
+This repository uses [rumdl](https://rumdl.dev/) via [Flint](https://github.com/grafana/flint), managed by
+[mise](https://github.com/jdx/mise).
 
 To check Markdown and links:
 

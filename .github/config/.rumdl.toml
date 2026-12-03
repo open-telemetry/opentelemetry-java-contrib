@@ -9,6 +9,7 @@ enabled = true
 line-length = 120
 code-blocks = false
 tables = false
+reflow = true
 
 [MD060]
 enabled = true

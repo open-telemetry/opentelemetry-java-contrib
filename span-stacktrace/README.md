@@ -2,7 +2,8 @@
 
 [![Maven](https://img.shields.io/maven-central/v/io.opentelemetry.contrib/opentelemetry-span-stacktrace?label=Maven&color=orange)](https://central.sonatype.com/artifact/io.opentelemetry.contrib/opentelemetry-span-stacktrace)
 
-This module provides a `SpanProcessor` that captures the [`code.stacktrace`](https://opentelemetry.io/docs/specs/semconv/attributes-registry/code/).
+This module provides a `SpanProcessor` that captures the
+[`code.stacktrace`](https://opentelemetry.io/docs/specs/semconv/attributes-registry/code/).
 
 Capturing the stack trace is an expensive operation and does not provide any value on short-lived spans.
 As a consequence it should only be used when the span duration is known, thus on span end.
@@ -28,7 +29,8 @@ SDK when included in the application runtime dependencies.
 
 ### Usage with declarative configuration
 
-You can enable the stacktrace span processor using declarative YAML configuration with the OpenTelemetry SDK. For example:
+You can enable the stacktrace span processor using declarative YAML configuration with the OpenTelemetry SDK. For
+example:
 
 ```yaml
 file_format: '1.0'
@@ -47,4 +49,5 @@ This configuration will register the StackTraceSpanProcessor for all spans.
 * [Jonas Kunz](https://github.com/jonaskunz), Elastic
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.
