@@ -72,7 +72,8 @@ fun findArtifact(version: String): File {
 }
 
 // generate the api diff report for any module that is stable and publishes a jar.
-if (project.findProperty("otel.stable") == "true" && !project.name.startsWith("bom")) {
+plugins.withId("otel.publish-conventions") { if (!project.hasProperty("otel.release") && !project.name.startsWith("bom")) {
+
   afterEvaluate {
     tasks {
       val jApiCmp = register<JapicmpTask>("jApiCmp") {
@@ -145,4 +146,5 @@ if (project.findProperty("otel.stable") == "true" && !project.name.startsWith("b
       }
     }
   }
+}
 }
