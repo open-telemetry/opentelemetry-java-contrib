@@ -64,7 +64,7 @@ queueManagers:
         include: ["*"]
         exclude:
              #type value: STARTSWITH, EQUALS, ENDSWITH, CONTAINS
-           - type: "STARTSWITH"
+           - type: "CONTAINS"
              #The name of the queue or queue name pattern as per queue filter, comma separated values
              values: ["SYSTEM","AMQ"]
 
