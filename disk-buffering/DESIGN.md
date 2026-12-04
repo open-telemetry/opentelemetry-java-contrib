@@ -14,8 +14,8 @@ implementations are the following:
 * [FileLogRecordStorage](src/main/java/io/opentelemetry/contrib/disk/buffering/storage/impl/FileLogRecordStorage.java)
 * [FileMetricStorage](src/main/java/io/opentelemetry/contrib/disk/buffering/storage/impl/FileMetricStorage.java)
 
-Each one has a `create()` method that takes a destination directory (to store data into) and an
-optional [FileStorageConfiguration](src/main/java/io/opentelemetry/contrib/disk/buffering/storage/impl/FileStorageConfiguration.java)
+Each one has a `create()` method that takes a destination directory (to store data into) and an optional
+[FileStorageConfiguration](src/main/java/io/opentelemetry/contrib/disk/buffering/storage/impl/FileStorageConfiguration.java)
 to have a finer control of the storing behavior.
 
 Even

@@ -4,16 +4,22 @@
 
 ## Declarative configuration
 
-The `CelBasedSampler` supports [declarative configuration](https://opentelemetry.io/docs/languages/java/configuration/#declarative-configuration).
+The `CelBasedSampler` supports
+[declarative configuration](https://opentelemetry.io/docs/languages/java/configuration/#declarative-configuration).
 
 To use:
 
 * Add a dependency on `io.opentelemetry.contrib:opentelemetry-cel-sampler:<version>`
-  * See the [extension documentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md#build-and-add-extensions) for how to add extensions when using the java agent.
-* Follow the [instructions](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk-extensions/incubator/README.md#declarative-configuration) to configure OpenTelemetry with declarative configuration.
+  * See the
+    [extension documentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md#build-and-add-extensions)
+    for how to add extensions when using the java agent.
+* Follow the
+  [instructions](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk-extensions/incubator/README.md#declarative-configuration)
+  to configure OpenTelemetry with declarative configuration.
 * Configure the `.tracer_provider.sampler` to include the `cel_based` sampler.
 
-Support is now available for the java agent, see an [example here](https://github.com/open-telemetry/opentelemetry-java-examples/tree/main/javaagent).
+Support is now available for the java agent, see an
+[example here](https://github.com/open-telemetry/opentelemetry-java-examples/tree/main/javaagent).
 
 ## Overview
 
@@ -85,4 +91,5 @@ tracer_provider:
 * [Jason Plumb](https://github.com/breedx-splk), Splunk
 * [Trask Stalnaker](https://github.com/trask), Microsoft
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

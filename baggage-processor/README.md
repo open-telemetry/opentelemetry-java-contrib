@@ -27,7 +27,9 @@ processors through configuration.
 | `otel.java.experimental.span-attributes.copy-from-baggage.include` | Add baggage entries as span attributes, e.g. `key1,key*`, wildcard pattern mathinc is supported. |
 | `otel.java.experimental.log-attributes.copy-from-baggage.include`  | Add baggage entries as log attributes, e.g. `key1,key*`, wildcard pattern mathinc is supported.  |
 
-[Wildcard pattern matching]([wildcard pattern matching](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/CONTRIBUTING.md#properties-requiring-pattern-matching)) is supported for both properties.
+[Wildcard pattern
+matching]([wildcard pattern matching](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/CONTRIBUTING.md#properties-requiring-pattern-matching))
+is supported for both properties.
 
 ### Usage with declarative configuration
 
@@ -60,10 +62,10 @@ This will configure the respective processor to include baggage keys listed in `
 exclude those in `excluded` as explained in
 [Properties requiring pattern matching](https://github.com/open-telemetry/opentelemetry-configuration/blob/main/CONTRIBUTING.md#properties-requiring-pattern-matching).
 
-When both `included` and `excluded` are empty or not set, all the baggage entries will be copied.
-When only `included` is set, only the baggage entries matching the patterns in `included` will be copied (opt-in).
-When only `excluded` is set, all baggage entries except those matching the patterns in `excluded` will be copied (opt-out).
-When a value matches both `included` and `excluded`, then it is excluded.
+When both `included` and `excluded` are empty or not set, all the baggage entries will be copied. When only `included`
+is set, only the baggage entries matching the patterns in `included` will be copied (opt-in). When only `excluded` is
+set, all baggage entries except those matching the patterns in `excluded` will be copied (opt-out). When a value matches
+both `included` and `excluded`, then it is excluded.
 
 ### Usage through programmatic activation
 
@@ -101,4 +103,5 @@ new BaggageLogRecordProcessor(Collections.singletonList("my-key*"), Collections.
 * [Mike Golsmith](https://github.com/MikeGoldsmith), Honeycomb
 * [Gregor Zeitlinger](https://github.com/zeitlinger), Grafana
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

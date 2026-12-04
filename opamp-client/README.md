@@ -61,4 +61,5 @@ client.close();
 * [Jack Shirazi](https://github.com/jackshirazi), Elastic
 * [Jason Plumb](https://github.com/breedx-splk), Splunk
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

@@ -8,7 +8,8 @@ Adding dynamic control of some specific features of the Java agent.
 > This is an incubating feature. Breaking changes can happen on a new release without previous
 > notice and without backward compatibility guarantees.
 
-Current plans and progress is tracked in this [meta issue](https://github.com/open-telemetry/opentelemetry-java-contrib/issues/2416)
+Current plans and progress is tracked in this
+[meta issue](https://github.com/open-telemetry/opentelemetry-java-contrib/issues/2416)
 
 ## Using this project
 
@@ -16,8 +17,9 @@ This project has now reached a stage where it is usable but subject to change in
 
 ## Telemetry Policy
 
-The dynamic control is implemented using [Telemetry Policy](https://github.com/open-telemetry/opentelemetry-specification/pull/4738) prototype.
-An abstract outline of dynamic control using telemetry policies is that there is a flow consisting of
+The dynamic control is implemented using
+[Telemetry Policy](https://github.com/open-telemetry/opentelemetry-specification/pull/4738) prototype. An abstract
+outline of dynamic control using telemetry policies is that there is a flow consisting of
 
 ```text
 Message -> Provider -> Policy -> Policy aggregator -> Implementer
@@ -393,4 +395,5 @@ the responsibility of the sender/updater to manage the IDs and matchers consiste
 * [Jack Shirazi](https://github.com/jackshirazi), Elastic
 * [Cesar Munoz](https://github.com/LikeTheSalad), Elastic
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

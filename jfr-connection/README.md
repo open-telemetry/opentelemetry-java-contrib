@@ -2,11 +2,10 @@
 
 [![Maven](https://img.shields.io/maven-central/v/io.opentelemetry.contrib/opentelemetry-jfr-connection?label=Maven&color=orange)](https://central.sonatype.com/artifact/io.opentelemetry.contrib/opentelemetry-jfr-connection)
 
-The `jfr-connection` module provides a core library for configuring, starting, stopping,
-and reading [Java Flight Recording](https://docs.oracle.com/en/java/java-components/jdk-mission-control/8/user-guide/using-jdk-flight-recorder.html#GUID-D38849B6-61C7-4ED6-A395-EA4BC32A9FD6)
-files from a JVM. The code does not depend on the `jdk.jfr`
-module and will compile and run against JDK 8 or higher. It uses a connection to an MBean
-server, which can be the platform MBean server, or a remote MBean server connected by
+The `jfr-connection` module provides a core library for configuring, starting, stopping, and reading
+[Java Flight Recording](https://docs.oracle.com/en/java/java-components/jdk-mission-control/8/user-guide/using-jdk-flight-recorder.html#GUID-D38849B6-61C7-4ED6-A395-EA4BC32A9FD6)
+files from a JVM. The code does not depend on the `jdk.jfr` module and will compile and run against JDK 8 or higher. It
+uses a connection to an MBean server, which can be the platform MBean server, or a remote MBean server connected by
 means of JMX.
 
 * Java 8+
@@ -48,4 +47,5 @@ Starting with JDK 8u262, Java Flight Recorder is available for all OpenJDK distr
 * [Jean Bisutti](https://github.com/jeanbisutti), Microsoft
 * [David Grieve](https://github.com/dsgrieve), Microsoft
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

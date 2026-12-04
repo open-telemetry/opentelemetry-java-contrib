@@ -1,8 +1,8 @@
 # Weaver Code Generation
 
-This project uses [OpenTelemetry Weaver](https://github.com/open-telemetry/weaver) to generate code, documentation, and configuration
-from semantic convention models. As of now, this is only used for metrics in select modules, but use
-cases are likely to expand in the future.
+This project uses [OpenTelemetry Weaver](https://github.com/open-telemetry/weaver) to generate code, documentation, and
+configuration from semantic convention models. As of now, this is only used for metrics in select modules, but use cases
+are likely to expand in the future.
 
 ## Overview
 

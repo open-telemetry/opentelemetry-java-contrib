@@ -41,4 +41,5 @@ and to be set on the span because multiple functions can share a `TracerProvider
 * [Trask Stalnaker](https://github.com/trask), Microsoft
 * [Gregor Zeitlinger](https://github.com/zeitlinger), Grafana
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

@@ -18,4 +18,5 @@ sdkMeterProvider.registerMetricReader(PrometheusCollector.create());
 
 * [John Watson](https://github.com/jkwatson), Verta.ai
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

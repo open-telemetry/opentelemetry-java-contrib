@@ -62,7 +62,8 @@ The attachment will _not_ be initiated in the following cases:
 * The attachment is not requested from the _main_ thread
 * The attachment is not requested from the `public static void main(String[] args)` method
 * The agent is already attached
-* The application is running on a JRE (a JDK is necessary, see [this issue](https://github.com/raphw/byte-buddy/issues/374))
+* The application is running on a JRE (a JDK is necessary, see
+  [this issue](https://github.com/raphw/byte-buddy/issues/374))
 * The temporary directory should be writable
 
 ## Component owners
@@ -70,4 +71,5 @@ The attachment will _not_ be initiated in the following cases:
 * [Jean Bisutti](https://github.com/jeanbisutti), Microsoft
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

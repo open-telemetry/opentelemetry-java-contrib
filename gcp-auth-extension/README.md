@@ -110,9 +110,9 @@ Here is a list of required and optional configuration available for the extensio
 
 ### With OpenTelemetry Java agent
 
-The OpenTelemetry Java Agent Extension can be easily added to any Java
-application by modifying the application's startup command.
-For more information on Extensions, see the [documentation here](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md).
+The OpenTelemetry Java Agent Extension can be easily added to any Java application by modifying the application's
+startup command. For more information on Extensions, see the
+[documentation here](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md).
 
 > [!IMPORTANT]
 > Make sure to download the 'shaded' variant of the Authentication Extension
@@ -217,4 +217,5 @@ application {
 * [Josh Suereth](https://github.com/jsuereth), Google
 * [Pranav Sharma](https://github.com/psx95), Google
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

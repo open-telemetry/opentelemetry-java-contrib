@@ -9,4 +9,5 @@ This module contains a custom `IdGenerator` and `Sampler` for use with AWS X-Ray
 * [Lei Wang](https://github.com/wangzlei), AWS
 * [Prashant Srivastava](https://github.com/srprash), AWS
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

@@ -72,4 +72,5 @@ SpanExporter withMetrics = new FilteringSpanExporter(
 * [Cesar Munoz](https://github.com/LikeTheSalad), Elastic
 * [Jason Plumb](https://github.com/breedx-splk), Splunk
 
-See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and requirements.
+See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
+requirements.

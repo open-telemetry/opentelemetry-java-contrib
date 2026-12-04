@@ -14,7 +14,8 @@ feature or via instrumentation, this project is hopefully for you.
 
 ## Provided Libraries
 
-Every component requires at least two active owners. See the [component maintenance policy](MAINTENANCE.md) for owner responsibilities, admission requirements, and the recruitment and retirement process for components that lose owners.
+Every component requires at least two active owners. See the [component maintenance policy](MAINTENANCE.md) for owner
+responsibilities, admission requirements, and the recruitment and retirement process for components that lose owners.
 
 | Status* | Library                                                           |
 | ------- | ----------------------------------------------------------------- |
@@ -48,16 +49,17 @@ Every component requires at least two active owners. See the [component maintena
 | alpha   | [Samplers](./samplers/README.md)                                  |
 | beta    | [Span Stacktrace Capture](./span-stacktrace/README.md)            |
 
-\* `alpha`, `beta` and `stable` are currently used to denote library status per [otep 0232](https://github.com/open-telemetry/oteps/blob/main/text/0232-maturity-of-otel.md).
-To reach stable status, the library needs to have stable APIs, stable semantic conventions, and be production ready.
-On reaching stable status, the `otel.stable` value in `gradle.properties` should be set to `true`.
-Note that currently all the libraries are released together with the version of this repo, so breaking changes (after stable
-status is reached) would bump the major version of all libraries together.
-This could get complicated, so `stable` has a high bar.
+\* `alpha`, `beta` and `stable` are currently used to denote library status per
+[otep 0232](https://github.com/open-telemetry/oteps/blob/main/text/0232-maturity-of-otel.md). To reach stable status,
+the library needs to have stable APIs, stable semantic conventions, and be production ready. On reaching stable status,
+the `otel.stable` value in `gradle.properties` should be set to `true`. Note that currently all the libraries are
+released together with the version of this repo, so breaking changes (after stable status is reached) would bump the
+major version of all libraries together. This could get complicated, so `stable` has a high bar.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Before proposing a new component or volunteering as an owner, read the [component maintenance policy](MAINTENANCE.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Before proposing a new component or volunteering as an owner, read the
+[component maintenance policy](MAINTENANCE.md).
 
 ### Maintainers
 
@@ -67,14 +69,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Before proposing a new component or volu
 * [Lauri Tulmin](https://github.com/laurit), Splunk
 * [Trask Stalnaker](https://github.com/trask), Microsoft
 
-For more information about the maintainer role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#maintainer).
+For more information about the maintainer role, see the
+[community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#maintainer).
 
 ### Approvers
 
 * [Gregor Zeitlinger](https://github.com/zeitlinger), Grafana Labs
 * [John Watson](https://github.com/jkwatson), Sublime Security
 
-For more information about the approver role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#approver).
+For more information about the approver role, see the
+[community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#approver).
 
 ### Emeritus maintainers
 
@@ -82,7 +86,8 @@ For more information about the approver role, see the [community repository](htt
 * [Nikita Salnikov-Tarnovski](https://github.com/iNikem)
 * [Ryan Fitzpatrick](https://github.com/rmfitzpatrick)
 
-For more information about the emeritus role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#emeritus-maintainerapprovertriager).
+For more information about the emeritus role, see the
+[community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#emeritus-maintainerapprovertriager).
 
 ### Thanks to all of our contributors
 
