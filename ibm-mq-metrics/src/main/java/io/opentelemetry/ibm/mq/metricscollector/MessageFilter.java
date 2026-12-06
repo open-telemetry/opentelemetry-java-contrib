@@ -38,30 +38,16 @@ class MessageFilter {
   }
 
   public List<PCFMessage> filter(List<PCFMessage> messages) throws PCFException {
-    List<PCFMessage> result = new ArrayList<>();
-    for (PCFMessage message : messages) {
-      String resourceName = extractor.apply(message);
-      if (ExcludeFilters.isExcluded(resourceName, filters)) {
-        logger.debug("{} name = {} is excluded.", kind, resourceName);
-      } else {
-        result.add(message);
-      }
-    }
-    return result;
+    return filter(messages, /* queryFilterApplied= */ false);
   }
 
-  /**
-   * Filter results that have been filtered previously at query time.
-   *
-   * @param messages the response message, unfiltered
-   * @return the filtered messages
-   * @throws PCFException if an issue arises touching a message field
-   */
-  public List<PCFMessage> postFilter(List<PCFMessage> messages) throws PCFException {
+  /** Filter results optionally skipping filters that were applied at query time. */
+  public List<PCFMessage> filter(List<PCFMessage> messages, boolean queryFilterApplied)
+      throws PCFException {
     List<PCFMessage> result = new ArrayList<>();
     for (PCFMessage message : messages) {
       String resourceName = extractor.apply(message);
-      if (ExcludeFilters.isExcludedPostQueryFilters(resourceName, filters)) {
+      if (ExcludeFilters.isExcluded(resourceName, filters, queryFilterApplied)) {
         logger.debug("{} name = {} is excluded.", kind, resourceName);
       } else {
         result.add(message);
