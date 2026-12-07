@@ -79,7 +79,8 @@ All the same settings as for [autoconfiguration](#autoconfiguration) can be used
 just with the `otel.inferred.spans.` prefix stripped.
 For example, `otel.inferred.spans.sampling.interval` becomes `sampling_interval` in YAML.
 Duration settings (`sampling_interval`, `min_duration`, `interval`, `duration`) must be
-integers in milliseconds; duration strings such as `10ms` are rejected.
+integers in milliseconds; duration strings such as `10ms` are not supported and are ignored,
+so the default value is used.
 
 ### Manual SDK setup
 
