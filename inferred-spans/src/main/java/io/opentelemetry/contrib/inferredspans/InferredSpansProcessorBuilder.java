@@ -105,7 +105,8 @@ public class InferredSpansProcessorBuilder {
    * between 0 and 31, where 0 enables all recovery attempts and 31 disables all five (corresponding
    * 1, 2, 4, 8 and 16).
    *
-   * @deprecated this option is no longer used, has no effect and will be removed in a future release.
+   * @deprecated this option is no longer used, has no effect and will be removed in a future
+   *     release.
    */
   @Deprecated
   public InferredSpansProcessorBuilder asyncProfilerSafeMode(int ignored) {
