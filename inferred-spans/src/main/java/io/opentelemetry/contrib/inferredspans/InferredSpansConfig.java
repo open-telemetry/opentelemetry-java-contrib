@@ -40,7 +40,6 @@ class InferredSpansConfig {
     applyValue(properties.getBoolean("logging_enabled"), builder::profilerLoggingEnabled);
 
     applyValue(properties.getBoolean("backup_diagnostic_files"), builder::backupDiagnosticFiles);
-    applyValue(properties.getInt("safe_mode"), builder::asyncProfilerSafeMode);
     applyValue(properties.getBoolean("post_processing_enabled"), builder::postProcessingEnabled);
     applyValue(
         DeclarativeConfigDurationUtil.getDuration(properties, "sampling_interval"),

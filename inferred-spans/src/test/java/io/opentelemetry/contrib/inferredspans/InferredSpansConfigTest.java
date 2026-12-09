@@ -60,7 +60,6 @@ class InferredSpansConfigTest {
     assertThat(InferredSpansConfig.isEnabled(declarativeConfig)).isFalse();
     assertThat(configuration.isProfilingLoggingEnabled()).isFalse();
     assertThat(configuration.isBackupDiagnosticFiles()).isTrue();
-    assertThat(configuration.getAsyncProfilerSafeMode()).isEqualTo(7);
     assertThat(configuration.isPostProcessingEnabled()).isFalse();
     assertThat(configuration.getSamplingInterval()).isEqualTo(Duration.ofMillis(7));
     assertThat(configuration.getInferredSpansMinDuration()).isEqualTo(Duration.ofMillis(9));
