@@ -243,7 +243,6 @@ In this screenshot, we can see several problems at once
 ## Component owners
 
 * [Jack Shirazi](https://github.com/jackshirazi), Elastic
-* [Jonas Kunz](https://github.com/jonaskunz), Elastic
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
 See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and
