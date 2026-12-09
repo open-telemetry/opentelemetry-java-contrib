@@ -24,7 +24,6 @@ public class InferredSpansProcessorBuilder {
   private boolean enabled = true;
   private boolean profilerLoggingEnabled = true;
   private boolean backupDiagnosticFiles = false;
-  private int asyncProfilerSafeMode = 0;
   private boolean postProcessingEnabled = true;
   private Duration samplingInterval = Duration.ofMillis(50);
   private Duration inferredSpansMinDuration = Duration.ZERO;
@@ -65,7 +64,6 @@ public class InferredSpansProcessorBuilder {
             enabled,
             profilerLoggingEnabled,
             backupDiagnosticFiles,
-            asyncProfilerSafeMode,
             postProcessingEnabled,
             samplingInterval,
             inferredSpansMinDuration,
@@ -106,9 +104,12 @@ public class InferredSpansProcessorBuilder {
    * frames is known to be sensitive in some systems. It is used as a bit mask using values are
    * between 0 and 31, where 0 enables all recovery attempts and 31 disables all five (corresponding
    * 1, 2, 4, 8 and 16).
+   *
+   * @deprecated this option is no longer used, has no effect and will be removed in a future
+   *     release.
    */
-  public InferredSpansProcessorBuilder asyncProfilerSafeMode(int asyncProfilerSafeMode) {
-    this.asyncProfilerSafeMode = asyncProfilerSafeMode;
+  @Deprecated
+  public InferredSpansProcessorBuilder asyncProfilerSafeMode(int ignored) {
     return this;
   }
 

@@ -482,9 +482,7 @@ public class SamplingProfiler implements Runnable {
         new StringBuilder("start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=")
             .append(config.getSamplingInterval().toMillis())
             .append("ms,filter,file=")
-            .append(jfrFile)
-            .append(",safemode=")
-            .append(config.getAsyncProfilerSafeMode());
+            .append(jfrFile);
     if (!config.isProfilingLoggingEnabled()) {
       startCommand.append(",loglevel=none");
     }
