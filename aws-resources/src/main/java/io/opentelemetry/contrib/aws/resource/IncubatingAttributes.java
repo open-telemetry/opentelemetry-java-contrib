@@ -82,7 +82,8 @@ class IncubatingAttributes {
   public static final AttributeKey<List<String>> AWS_LOG_STREAM_NAMES =
       AttributeKey.stringArrayKey("aws.log.stream.names");
 
-  public static final AttributeKey<String> FAAS_INSTANCE_ID = AttributeKey.stringKey("faas.instance.id");
+  public static final AttributeKey<String> FAAS_INSTANCE_ID =
+      AttributeKey.stringKey("faas.instance.id");
   public static final AttributeKey<String> FAAS_NAME = AttributeKey.stringKey("faas.name");
   public static final AttributeKey<String> FAAS_VERSION = AttributeKey.stringKey("faas.version");
 }
