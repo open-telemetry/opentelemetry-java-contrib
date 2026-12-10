@@ -12,8 +12,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.opentelemetry.contrib.jmxscraper.config.JmxScraperConfig;
 import io.opentelemetry.contrib.jmxscraper.config.TestUtil;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
@@ -145,5 +148,22 @@ class JmxScraperTest {
     assertThat(System.getProperty("javax.net.ssl.keyStore"))
         .describedAs("already set system properties must be preserved")
         .isEqualTo("/my/key/store");
+  }
+
+  @Test
+  @SuppressWarnings({"SystemOut", "JdkObsolete"})
+  void dumpTargetSystems() throws Exception {
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(outContent, true, StandardCharsets.UTF_8.name()));
+    try {
+      JmxScraper.dumpTargetSystems();
+    } finally {
+      System.setOut(originalOut);
+    }
+
+    String[] lines =
+        new String(outContent.toByteArray(), StandardCharsets.UTF_8).trim().split("\\R");
+    assertThat(lines).containsExactlyElementsOf(JmxScraperConfig.getAvailableTargetSystems());
   }
 }
