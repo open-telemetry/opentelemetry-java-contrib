@@ -36,6 +36,30 @@ The Azure Functions detector does not emit `cloud.resource_id`. The
 requires this attribute to identify the invoked function, not the function app,
 and to be set on the span because multiple functions can share a `TracerProvider`.
 
+## Usage
+
+Add `io.opentelemetry.contrib:opentelemetry-azure-resources` to the runtime classpath.
+
+* **SDK autoconfiguration:** the App Service, Functions and VM detectors are registered through
+  the `ResourceProvider` SPI and run automatically.
+
+* **Declarative configuration:** add the `azure` detector, which also covers Container Apps and AKS:
+
+  ```yaml
+  file_format: "1.0"
+  resource:
+    detection/development:
+      detectors:
+        - azure:
+  ```
+
+* **OpenTelemetry Java agent:** the artifact is bundled, but the Azure providers are disabled by
+  default. Enable them with `-Dotel.resource.providers.azure.enabled=true`.
+
+With SDK autoconfiguration, each provider is skipped if an earlier resource provider (such as
+another cloud detector) already set `cloud.provider`. The VM and AKS detectors call the Azure
+Instance Metadata Service (`169.254.169.254`).
+
 ## Component Owners
 
 * [Trask Stalnaker](https://github.com/trask), Microsoft
