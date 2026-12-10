@@ -38,10 +38,16 @@ class MessageFilter {
   }
 
   public List<PCFMessage> filter(List<PCFMessage> messages) throws PCFException {
+    return filter(messages, /* queryFilterApplied= */ false);
+  }
+
+  /** Filter results optionally skipping filters that were applied at query time. */
+  public List<PCFMessage> filter(List<PCFMessage> messages, boolean queryFilterApplied)
+      throws PCFException {
     List<PCFMessage> result = new ArrayList<>();
     for (PCFMessage message : messages) {
       String resourceName = extractor.apply(message);
-      if (ExcludeFilters.isExcluded(resourceName, filters)) {
+      if (ExcludeFilters.isExcluded(resourceName, filters, queryFilterApplied)) {
         logger.debug("{} name = {} is excluded.", kind, resourceName);
       } else {
         result.add(message);
