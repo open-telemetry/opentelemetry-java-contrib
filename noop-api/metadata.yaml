@@ -1,0 +1,23 @@
+name: noop-api
+display_name: No-Op API
+description: >-
+  Provides an `OpenTelemetry` implementation that is completely no-op. Unlike
+  `OpenTelemetry#noop()`, it does not support in-process context propagation, so no
+  objects are allocated and no `ThreadLocal`s are used. Produces no telemetry.
+source_path: noop-api
+component_types:
+  - library
+docs_url: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/noop-api/README.md#usage
+usage: >-
+  Add the artifact as a dependency and use `NoopOpenTelemetry.getInstance()` wherever an
+  `OpenTelemetry` instance is needed. The artifact also registers a no-op
+  `ContextStorageProvider`, which affects all code in the application that uses the
+  OpenTelemetry context API.
+status:
+  stability: alpha
+artifact:
+  group_id: io.opentelemetry.contrib
+  artifact_id: opentelemetry-noop-api
+min_java_version: 8
+distributions: []
+configurations: []
