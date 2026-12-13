@@ -10,6 +10,7 @@ import static io.opentelemetry.contrib.disk.buffering.internal.utils.ProtobufToo
 import static java.util.stream.Collectors.toList;
 
 import io.opentelemetry.api.common.Attributes;
+import io.opentelemetry.api.common.KeyValue;
 import io.opentelemetry.api.common.Value;
 import io.opentelemetry.api.logs.Severity;
 import io.opentelemetry.api.trace.SpanContext;
@@ -23,7 +24,8 @@ import io.opentelemetry.proto.logs.v1.SeverityNumber;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
 import io.opentelemetry.sdk.logs.data.LogRecordData;
 import io.opentelemetry.sdk.resources.Resource;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Maps between {@link LogRecordData} and proto {@link LogRecord} values.
@@ -53,7 +55,7 @@ public final class LogRecordDataMapper {
       logRecord.severity_text(source.getSeverityText());
     }
     if (source.getBodyValue() != null) {
-      logRecord.body(bodyToAnyValue(source.getBodyValue()));
+      logRecord.body(AttributesMapper.valueToAnyValue(source.getBodyValue()));
     }
 
     byte flags = source.getSpanContext().getTraceFlags().asByte();
@@ -113,10 +115,6 @@ public final class LogRecordDataMapper {
     target.setEventName(source.event_name);
   }
 
-  private static AnyValue bodyToAnyValue(Value<?> body) {
-    return new AnyValue.Builder().string_value(body.asString()).build();
-  }
-
   private static SeverityNumber severityToProto(Severity severity) {
     return SeverityNumber.fromValue(severity.getSeverityNumber());
   }
@@ -133,11 +131,13 @@ public final class LogRecordDataMapper {
     } else if (source.bytes_value != null) {
       return Value.of(source.bytes_value.toByteArray());
     } else if (source.kvlist_value != null) {
-      return Value.of(
-          source.kvlist_value.values.stream()
-              .collect(
-                  Collectors.toMap(
-                      keyValue -> keyValue.key, keyValue -> anyValueToBody(keyValue.value))));
+      // The entries are kept in a list instead of a map to preserve their order and to tolerate
+      // duplicated keys, both of which are allowed by Value.of(KeyValue...).
+      List<KeyValue> kvList = new ArrayList<>(source.kvlist_value.values.size());
+      for (io.opentelemetry.proto.common.v1.KeyValue keyValue : source.kvlist_value.values) {
+        kvList.add(KeyValue.of(keyValue.key, anyValueToBody(keyValue.value)));
+      }
+      return Value.of(kvList.toArray(new KeyValue[0]));
     } else if (source.array_value != null) {
       return Value.of(
           source.array_value.values.stream()
