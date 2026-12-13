@@ -12,6 +12,7 @@ import static java.util.stream.Collectors.toList;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.common.KeyValue;
 import io.opentelemetry.api.common.Value;
+import io.opentelemetry.api.common.ValueType;
 import io.opentelemetry.api.logs.Severity;
 import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.api.trace.TraceState;
@@ -88,7 +89,10 @@ public final class LogRecordDataMapper {
     logRecordData.setSeverity(severityNumberToSdk(source.severity_number));
     logRecordData.setSeverityText(source.severity_text);
     if (source.body != null) {
-      logRecordData.setBodyValue(anyValueToBody(source.body));
+      Value<?> body = anyValueToBody(source.body);
+      // An unset AnyValue is still read as an empty string when it is the whole body, as it was
+      // before typed bodies were supported. Nested empty values keep their type.
+      logRecordData.setBodyValue(body.getType() == ValueType.EMPTY ? Value.of("") : body);
     }
 
     addExtrasToSdkItemBuilder(source, logRecordData, resource, scopeInfo);
@@ -144,7 +148,8 @@ public final class LogRecordDataMapper {
               .map(LogRecordDataMapper::anyValueToBody)
               .collect(toList()));
     } else if (source.equals(EMPTY_BODY)) {
-      return Value.of("");
+      // An AnyValue without any field set is how an empty value is encoded.
+      return Value.empty();
     }
     throw new IllegalArgumentException("Unrecognized AnyValue type");
   }

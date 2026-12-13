@@ -129,6 +129,37 @@ class LogRecordDataMapperTest {
     assertThat(result.getBodyValue()).isEqualTo(Value.of(""));
   }
 
+  @Test
+  void verifyEmptyValuesInArrayBodyMapping() throws IOException {
+    // An empty value and an empty string are both nested here: they must stay distinguishable
+    // after the round trip.
+    Value<?> body = Value.of(Value.empty(), Value.of(""), Value.of(1L));
+    LogRecordData logRecord = logRecordWithBody(body);
+
+    LogRecord proto = encodeAndDecode(mapToProto(logRecord));
+
+    assertThat(
+            mapToSdk(proto, logRecord.getResource(), logRecord.getInstrumentationScopeInfo())
+                .getBodyValue())
+        .isEqualTo(body);
+  }
+
+  @Test
+  void verifyEmptyValuesInKeyValueListBodyMapping() throws IOException {
+    // An empty value and an empty string are both nested here: they must stay distinguishable
+    // after the round trip.
+    Value<?> body =
+        Value.of(KeyValue.of("empty", Value.empty()), KeyValue.of("blank", Value.of("")));
+    LogRecordData logRecord = logRecordWithBody(body);
+
+    LogRecord proto = encodeAndDecode(mapToProto(logRecord));
+
+    assertThat(
+            mapToSdk(proto, logRecord.getResource(), logRecord.getInstrumentationScopeInfo())
+                .getBodyValue())
+        .isEqualTo(body);
+  }
+
   private static LogRecord mapToProto(LogRecordData data) {
     return LogRecordDataMapper.getInstance().mapToProto(data);
   }
