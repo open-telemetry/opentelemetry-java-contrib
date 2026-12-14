@@ -296,7 +296,7 @@ class ConsistentRateLimitingSamplerTest {
 
   @Test
   void testProportionalBehavior() {
-    // Based on example discussed at https://github.com/open-telemetry/oteps/pull/250
+    // Based on example discussed at https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/trace/0250-Composite_Samplers.md
     // Assume that there are 2 categories A and B of spans.
     // Assume there are 10,000 spans/s and 50% belong to A and 50% belong to B.
     // Now we want to sample A with a probability of 60% and B with a probability of 40%.

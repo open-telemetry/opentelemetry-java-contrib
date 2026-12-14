@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Testing a "real life" sampler configuration, as provided as an example in
- * https://github.com/open-telemetry/oteps/pull/250. The example uses many different composite
+ * https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/trace/0250-Composite_Samplers.md. The example uses many different composite
  * samplers combining them together to demonstrate the expressiveness and flexibility of the
  * proposed specification.
  */
