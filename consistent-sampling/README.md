@@ -39,7 +39,7 @@ various Sampler implementations.
 ## Current proposal implementation
 
 The current version of the specification for consistent probability sampling is described by
-<https://github.com/open-telemetry/oteps/blob/main/text/trace/0235-sampling-threshold-in-trace-state.md>.
+<https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/trace/0235-sampling-threshold-in-trace-state.md>.
 It uses **56** bits for representing _rejection threshold_, which corresponds
 to a much wider range of sampling probabilities than the original proposal.
 
@@ -50,7 +50,7 @@ implementation for a number of different Samplers.
 * **ConsistentSampler**
   abstract base class for all consistent sampler implementations
 * **ComposableSampler**: interface used to build hierarchies of Samplers, see
-  [Composite Samplers](https://github.com/open-telemetry/oteps/pull/250)
+  [Composite Samplers](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/trace/0250-Composite_Samplers.md)
 * **ConsistentAlwaysOffSampler**:
 * **ConsistentAlwaysOnSampler**:
 * **ConsistentAnyOfSampler**:
