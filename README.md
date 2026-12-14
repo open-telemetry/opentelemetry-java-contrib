@@ -50,7 +50,8 @@ responsibilities, admission requirements, and the recruitment and retirement pro
 | beta    | [Span Stacktrace Capture](./span-stacktrace/README.md)            |
 
 \* `alpha`, `beta` and `stable` are currently used to denote library status per
-[otep 0232](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0232-maturity-of-otel.md). To reach stable status,
+[otep 0232](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0232-maturity-of-otel.md).
+To reach stable status,
 the library needs to have stable APIs, stable semantic conventions, and be production ready. On reaching stable status,
 the `otel.stable` value in `gradle.properties` should be set to `true`. Note that currently all the libraries are
 released together with the version of this repo, so breaking changes (after stable status is reached) would bump the
