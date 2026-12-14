@@ -92,7 +92,7 @@ testing against a local metadata emulator), set the `GCE_METADATA_HOST` environm
 `host[:port]` value without a URL scheme:
 
 ```shell
-GCE_METADATA_HOST=127.0.0.1:8080
+export GCE_METADATA_HOST=127.0.0.1:8080
 ```
 
 ## Component Owners
