@@ -29,17 +29,17 @@ public final class MicrometerDoubleHistogram extends AbstractHistogram implement
 
   @Override
   public void record(double value) {
-    distribution(Attributes.empty()).record(value);
+    record(Attributes.empty(), value);
   }
 
   @Override
   public void record(double value, Attributes attributes) {
-    distribution(attributes).record(value);
+    record(attributes, value);
   }
 
   @Override
   public void record(double value, Attributes attributes, Context context) {
-    distribution(attributes).record(value);
+    record(attributes, value);
   }
 
   public static DoubleHistogramBuilder builder(MeterSharedState meterSharedState, String name) {
