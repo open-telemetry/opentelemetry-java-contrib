@@ -168,7 +168,8 @@ class MetricDataMapperTest {
 
     Metric proto = mapToProto(histogramMetric);
     MetricData result =
-        mapToSdk(proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
+        mapToSdk(
+            proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
 
     // A present min/max of 0.0 must survive the round trip. Previously hasMin/hasMax were derived
     // from value > 0, so a present min/max of 0.0 (or negative) was reported as absent.
