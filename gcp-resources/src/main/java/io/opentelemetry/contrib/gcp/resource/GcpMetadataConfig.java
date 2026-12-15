@@ -290,6 +290,7 @@ final class GcpMetadataConfig {
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     connection.setConnectTimeout(connectTimeoutMs);
     connection.setReadTimeout(readTimeoutMs);
+    connection.setInstanceFollowRedirects(false);
     connection.setRequestProperty("Metadata-Flavor", "Google");
     return connection;
   }

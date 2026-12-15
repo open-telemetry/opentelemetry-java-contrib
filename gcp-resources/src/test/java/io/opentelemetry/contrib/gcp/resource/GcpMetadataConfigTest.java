@@ -234,6 +234,7 @@ class GcpMetadataConfigTest {
         .isEqualTo("http://metadata.google.internal/computeMetadata/v1/project/project-id");
     assertThat(connection.getConnectTimeout()).isEqualTo(2_000);
     assertThat(connection.getReadTimeout()).isEqualTo(5_000);
+    assertThat(connection.getInstanceFollowRedirects()).isFalse();
     assertThat(connection.getRequestProperty("Metadata-Flavor")).isEqualTo("Google");
   }
 
@@ -388,5 +389,26 @@ class GcpMetadataConfigTest {
     assertThat(config.getInstanceId()).isNull();
     assertThat(envReads.get()).isEqualTo(1);
     verify(0, getRequestedFor(anyUrl()));
+  }
+
+  @Test
+  void testRedirectIsNotFollowed() {
+    stubFor(
+        get(urlEqualTo("/project/project-id"))
+            .willReturn(
+                aResponse()
+                    .withStatus(302)
+                    .withHeader("Location", "http://localhost:8090/redirected")));
+    stubFor(
+        get(urlEqualTo("/redirected"))
+            .willReturn(
+                aResponse()
+                    .withStatus(200)
+                    .withHeader("Metadata-Flavor", "Google")
+                    .withBody("redirected-pid")));
+
+    GcpMetadataConfig config = new GcpMetadataConfig("http://localhost:8090/");
+    assertThat(config.getProjectId()).isNull();
+    verify(0, getRequestedFor(urlEqualTo("/redirected")));
   }
 }
