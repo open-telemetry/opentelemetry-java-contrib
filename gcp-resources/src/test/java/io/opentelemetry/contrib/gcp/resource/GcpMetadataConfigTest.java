@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -348,5 +349,44 @@ class GcpMetadataConfigTest {
     assertThatThrownBy(() -> config.openConnection("project/project-id"))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(config.getProjectId()).isNull();
+  }
+
+  @Test
+  void testMetadataBaseUrlResolvedLazilyAndCached() {
+    TestUtils.stubEndpoint("/computeMetadata/v1/project/project-id", "lazy-pid");
+    TestUtils.stubEndpoint("/computeMetadata/v1/instance/id", "lazy-instance");
+    AtomicInteger envReads = new AtomicInteger();
+    EnvironmentVariables envVars =
+        key -> {
+          envReads.incrementAndGet();
+          return "GCE_METADATA_HOST".equals(key) ? "localhost:8090" : null;
+        };
+
+    GcpMetadataConfig config = new GcpMetadataConfig(envVars);
+    assertThat(envReads.get()).isEqualTo(0);
+
+    assertThat(config.getProjectId()).isEqualTo("lazy-pid");
+    assertThat(envReads.get()).isEqualTo(1);
+
+    assertThat(config.getInstanceId()).isEqualTo("lazy-instance");
+    assertThat(envReads.get()).isEqualTo(1);
+  }
+
+  @Test
+  void testInvalidMetadataBaseUrlResolvedLazilyAndCached() {
+    AtomicInteger envReads = new AtomicInteger();
+    EnvironmentVariables envVars =
+        key -> {
+          envReads.incrementAndGet();
+          return "GCE_METADATA_HOST".equals(key) ? "http://localhost:8090" : null;
+        };
+
+    GcpMetadataConfig config = new GcpMetadataConfig(envVars);
+    assertThat(envReads.get()).isEqualTo(0);
+
+    assertThat(config.getProjectId()).isNull();
+    assertThat(config.getInstanceId()).isNull();
+    assertThat(envReads.get()).isEqualTo(1);
+    verify(0, getRequestedFor(anyUrl()));
   }
 }

@@ -47,10 +47,13 @@ final class GcpMetadataConfig {
 
   static final GcpMetadataConfig DEFAULT_INSTANCE = new GcpMetadataConfig();
 
-  @Nullable private final String url;
+  @Nullable private final EnvironmentVariables environmentVariables;
   private final int connectTimeoutMs;
   private final int readTimeoutMs;
   private final Map<String, String> cachedAttributes = new ConcurrentHashMap<>();
+  private final Object urlLock = new Object();
+  private volatile boolean urlResolved;
+  @Nullable private String url;
 
   private GcpMetadataConfig() {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
@@ -58,10 +61,9 @@ final class GcpMetadataConfig {
 
   // For testing only
   GcpMetadataConfig(EnvironmentVariables environmentVariables) {
-    this(
-        resolveMetadataBaseUrl(environmentVariables),
-        DEFAULT_CONNECT_TIMEOUT_MS,
-        DEFAULT_READ_TIMEOUT_MS);
+    this.environmentVariables = environmentVariables;
+    this.connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MS;
+    this.readTimeoutMs = DEFAULT_READ_TIMEOUT_MS;
   }
 
   // For testing only
@@ -71,9 +73,11 @@ final class GcpMetadataConfig {
 
   // For testing only
   GcpMetadataConfig(@Nullable String url, int connectTimeoutMs, int readTimeoutMs) {
-    this.url = url;
+    this.environmentVariables = null;
     this.connectTimeoutMs = connectTimeoutMs;
     this.readTimeoutMs = readTimeoutMs;
+    this.url = url;
+    this.urlResolved = true;
   }
 
   // Returns null on failure to retrieve from metadata server
@@ -234,7 +238,7 @@ final class GcpMetadataConfig {
   // failure
   @Nullable
   private String fetchAttribute(String attributeName) {
-    if (this.url == null) {
+    if (getMetadataBaseUrl() == null) {
       return null;
     }
     HttpURLConnection connection = null;
@@ -268,10 +272,11 @@ final class GcpMetadataConfig {
 
   // Visible for testing
   HttpURLConnection openConnection(String attributeName) throws IOException {
-    if (this.url == null) {
+    String baseUrl = getMetadataBaseUrl();
+    if (baseUrl == null) {
       throw new IllegalArgumentException("Metadata server URL is not configured");
     }
-    URI uri = URI.create(this.url + attributeName);
+    URI uri = URI.create(baseUrl + attributeName);
     String scheme = uri.getScheme();
     String host = uri.getHost();
     int port = uri.getPort();
@@ -287,6 +292,19 @@ final class GcpMetadataConfig {
     connection.setReadTimeout(readTimeoutMs);
     connection.setRequestProperty("Metadata-Flavor", "Google");
     return connection;
+  }
+
+  @Nullable
+  private String getMetadataBaseUrl() {
+    if (!urlResolved) {
+      synchronized (urlLock) {
+        if (!urlResolved) {
+          url = environmentVariables != null ? resolveMetadataBaseUrl(environmentVariables) : null;
+          urlResolved = true;
+        }
+      }
+    }
+    return url;
   }
 
   @Nullable
