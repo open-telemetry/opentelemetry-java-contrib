@@ -142,6 +142,45 @@ class MetricDataMapperTest {
   }
 
   @Test
+  void histogramMappingPreservesZeroMinAndMax() {
+    HistogramPointData point =
+        ImmutableHistogramPointData.create(
+            1L,
+            2L,
+            TestData.ATTRIBUTES,
+            15.0,
+            true,
+            0.0,
+            true,
+            0.0,
+            Collections.singletonList(10.0),
+            Arrays.asList(1L, 2L),
+            makeDoubleExemplars(TraceFlags.getDefault()));
+    MetricData histogramMetric =
+        ImmutableMetricData.createDoubleHistogram(
+            TestData.RESOURCE_FULL,
+            TestData.INSTRUMENTATION_SCOPE_INFO_FULL,
+            "Histogram name",
+            "Histogram description",
+            "ms",
+            ImmutableHistogramData.create(
+                AggregationTemporality.CUMULATIVE, Collections.singletonList(point)));
+
+    Metric proto = mapToProto(histogramMetric);
+    MetricData result =
+        mapToSdk(proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
+
+    // A present min/max of 0.0 must survive the round trip. Previously hasMin/hasMax were derived
+    // from value > 0, so a present min/max of 0.0 (or negative) was reported as absent.
+    HistogramPointData resultPoint =
+        ((HistogramData) result.getData()).getPoints().iterator().next();
+    assertThat(resultPoint.hasMin()).isTrue();
+    assertThat(resultPoint.getMin()).isEqualTo(0.0);
+    assertThat(resultPoint.hasMax()).isTrue();
+    assertThat(resultPoint.getMax()).isEqualTo(0.0);
+  }
+
+  @Test
   void verifyExponentialHistogramMapping() {
     MetricData histogram = makeExponentialHistogram(TraceFlags.getDefault());
     MetricData expected = makeExponentialHistogram(TraceFlags.getSampled());
