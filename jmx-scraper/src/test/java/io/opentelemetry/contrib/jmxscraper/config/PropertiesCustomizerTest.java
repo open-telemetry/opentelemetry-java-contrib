@@ -122,7 +122,8 @@ class PropertiesCustomizerTest {
     // The deprecation warning must name the deprecated option (otel.jmx.interval.milliseconds),
     // not the replacement option it is being mapped to.
     assertThat(records)
-        .anyMatch(r -> r.getMessage().contains("otel.jmx.interval.milliseconds deprecated option is used"));
+        .anyMatch(r ->
+            r.getMessage().contains("otel.jmx.interval.milliseconds deprecated option is used"));
   }
 
   @Test
