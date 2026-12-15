@@ -59,7 +59,7 @@ final class GcpMetadataConfig {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
   }
 
-  // For testing only
+  // Visible for testing
   GcpMetadataConfig(EnvironmentVariables environmentVariables) {
     this.environmentVariables = environmentVariables;
     this.connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MS;
