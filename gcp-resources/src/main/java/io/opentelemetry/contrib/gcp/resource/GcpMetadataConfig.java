@@ -30,6 +30,8 @@ import javax.annotation.Nullable;
  *     https://cloud.google.com/compute/docs/storing-retrieving-metadata</a>
  */
 final class GcpMetadataConfig {
+  static final GcpMetadataConfig DEFAULT_INSTANCE = new GcpMetadataConfig();
+
   private static final Logger LOGGER = Logger.getLogger(GcpMetadataConfig.class.getName());
 
   private static final String DEFAULT_METADATA_HOST = "metadata.google.internal";
@@ -44,8 +46,6 @@ final class GcpMetadataConfig {
   // https://cloud.google.com/compute/docs/instance-groups/getting-info-about-migs#checking_if_a_vm_instance_is_part_of_a_mig
   private static final Pattern CREATED_BY_MIG_PATTERN =
       Pattern.compile("^projects/[^/]+/(zones|regions)/([^/]+)/instanceGroupManagers/([^/]+)$");
-
-  static final GcpMetadataConfig DEFAULT_INSTANCE = new GcpMetadataConfig();
 
   @Nullable private final EnvironmentVariables environmentVariables;
   private final int connectTimeoutMs;
