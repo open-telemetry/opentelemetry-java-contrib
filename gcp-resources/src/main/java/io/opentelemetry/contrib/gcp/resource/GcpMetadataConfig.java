@@ -310,13 +310,10 @@ final class GcpMetadataConfig {
   @Nullable
   private static String resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
     String host = environmentVariables.get(GCE_METADATA_HOST_ENV);
-    if (host == null) {
+    if (host == null || host.trim().isEmpty()) {
       return "http://" + DEFAULT_METADATA_HOST + METADATA_PATH;
     }
     String trimmed = host.trim();
-    if (trimmed.isEmpty()) {
-      return "http://" + DEFAULT_METADATA_HOST + METADATA_PATH;
-    }
     while (trimmed.endsWith("/") && trimmed.length() > 1) {
       trimmed = trimmed.substring(0, trimmed.length() - 1);
     }
