@@ -238,9 +238,6 @@ final class GcpMetadataConfig {
   // failure
   @Nullable
   private String fetchAttribute(String attributeName) {
-    if (getMetadataBaseUrl() == null) {
-      return null;
-    }
     HttpURLConnection connection = null;
     try {
       connection = openConnection(attributeName);
