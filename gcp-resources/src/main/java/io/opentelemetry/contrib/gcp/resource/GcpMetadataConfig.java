@@ -6,17 +6,16 @@
 package io.opentelemetry.contrib.gcp.resource;
 
 import static java.util.logging.Level.FINE;
-import static java.util.logging.Level.WARNING;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -52,8 +51,7 @@ final class GcpMetadataConfig {
   private final int readTimeoutMs;
   private final Map<String, String> cachedAttributes = new ConcurrentHashMap<>();
   private final Object urlLock = new Object();
-  private volatile boolean urlResolved;
-  @Nullable private String url;
+  @Nullable private volatile String url;
 
   private GcpMetadataConfig() {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
@@ -72,12 +70,11 @@ final class GcpMetadataConfig {
   }
 
   // For testing only
-  GcpMetadataConfig(@Nullable String url, int connectTimeoutMs, int readTimeoutMs) {
+  GcpMetadataConfig(String url, int connectTimeoutMs, int readTimeoutMs) {
     this.environmentVariables = null;
     this.connectTimeoutMs = connectTimeoutMs;
     this.readTimeoutMs = readTimeoutMs;
     this.url = url;
-    this.urlResolved = true;
   }
 
   // Returns null on failure to retrieve from metadata server
@@ -269,21 +266,19 @@ final class GcpMetadataConfig {
 
   // Visible for testing
   HttpURLConnection openConnection(String attributeName) throws IOException {
-    String baseUrl = getMetadataBaseUrl();
-    if (baseUrl == null) {
-      throw new IllegalArgumentException("Metadata server URL is not configured");
-    }
-    URI uri = URI.create(baseUrl + attributeName);
-    String scheme = uri.getScheme();
-    String host = uri.getHost();
-    int port = uri.getPort();
-    if ((!"http".equals(scheme) && !"https".equals(scheme))
+    URL url = new URL(getMetadataBaseUrl() + attributeName);
+    String protocol = url.getProtocol();
+    String authority = url.getAuthority();
+    String host = url.getHost();
+    int port = url.getPort();
+    if ((!"http".equals(protocol) && !"https".equals(protocol))
+        || authority == null
+        || authority.endsWith(":")
         || host == null
         || host.isEmpty()
         || (port != -1 && (port < 1 || port > 65535))) {
-      throw new IllegalArgumentException("Invalid metadata URI");
+      throw new IllegalArgumentException("Invalid metadata URL");
     }
-    URL url = uri.toURL();
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     connection.setConnectTimeout(connectTimeoutMs);
     connection.setReadTimeout(readTimeoutMs);
@@ -292,53 +287,25 @@ final class GcpMetadataConfig {
     return connection;
   }
 
-  @Nullable
   private String getMetadataBaseUrl() {
-    if (!urlResolved) {
+    String baseUrl = url;
+    if (baseUrl == null) {
       synchronized (urlLock) {
-        if (!urlResolved) {
-          url = environmentVariables != null ? resolveMetadataBaseUrl(environmentVariables) : null;
-          urlResolved = true;
+        baseUrl = url;
+        if (baseUrl == null) {
+          baseUrl = resolveMetadataBaseUrl(Objects.requireNonNull(environmentVariables));
+          url = baseUrl;
         }
       }
     }
-    return url;
+    return baseUrl;
   }
 
-  @Nullable
   private static String resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
     String host = environmentVariables.get(GCE_METADATA_HOST_ENV);
     if (host == null || host.trim().isEmpty()) {
       return "http://" + DEFAULT_METADATA_HOST + METADATA_PATH;
     }
-    String trimmed = host.trim();
-    while (trimmed.endsWith("/") && trimmed.length() > 1) {
-      trimmed = trimmed.substring(0, trimmed.length() - 1);
-    }
-    URI uri;
-    try {
-      uri = URI.create("http://" + trimmed);
-    } catch (IllegalArgumentException e) {
-      LOGGER.log(WARNING, "Ignoring invalid GCE_METADATA_HOST environment variable");
-      return null;
-    }
-    String parsedHost = uri.getHost();
-    int port = uri.getPort();
-    if (parsedHost == null
-        || parsedHost.isEmpty()
-        || uri.getRawUserInfo() != null
-        || (uri.getRawPath() != null && !uri.getRawPath().isEmpty())
-        || uri.getRawQuery() != null
-        || uri.getRawFragment() != null
-        || (port != -1 && (port < 1 || port > 65535))) {
-      LOGGER.log(WARNING, "Ignoring invalid GCE_METADATA_HOST environment variable");
-      return null;
-    }
-    String authority = port == -1 ? parsedHost : parsedHost + ":" + port;
-    if (!authority.equals(uri.getRawAuthority())) {
-      LOGGER.log(WARNING, "Ignoring invalid GCE_METADATA_HOST environment variable");
-      return null;
-    }
-    return "http://" + authority + METADATA_PATH;
+    return "http://" + host.trim() + METADATA_PATH;
   }
 }
