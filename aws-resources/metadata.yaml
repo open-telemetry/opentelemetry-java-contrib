@@ -14,9 +14,11 @@ usage: >-
   EC2, ECS, EKS and Lambda providers are discovered automatically. With declarative SDK
   configuration, add the `aws` detector to the resource detection list. The OpenTelemetry
   Java agent bundles the artifact but disables the AWS providers by default; enable them
-  with `otel.resource.providers.aws.enabled=true`. The EC2, ECS and EKS providers make
-  local HTTP calls to the EC2 Instance Metadata Service, the ECS task metadata endpoint
-  and the Kubernetes API server respectively when detected.
+  with `otel.resource.providers.aws.enabled=true`. When run, the EC2 detector probes the
+  EC2 Instance Metadata Service even outside AWS. The ECS detector queries the task metadata
+  endpoint only if `ECS_CONTAINER_METADATA_URI_V4` or `ECS_CONTAINER_METADATA_URI` is set.
+  The EKS detector queries the Kubernetes API server if service-account token and certificate
+  files are present.
 status:
   stability: beta
 artifact:
