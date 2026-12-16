@@ -50,20 +50,13 @@ if (project.findProperty("skipTests") as String? == "true") {
 val validateComponentMetadata by tasks.registering(ValidateComponentMetadata::class) {
   description = "Validates component metadata.yaml files, see docs/component-metadata.md"
   group = "verification"
-  rootDir.set(layout.projectDirectory)
-  metadataFiles.from(
-    fileTree(layout.projectDirectory) {
-      include("**/metadata.yaml")
-      exclude("**/build/**", "**/.gradle/**", ".git/**")
-    },
-  )
   // evaluated lazily, after all projects are configured
   projects.set(
     provider {
       subprojects.map { p ->
         val maven = p.extensions.findByType<PublishingExtension>()?.publications?.withType<MavenPublication>()?.firstOrNull()
         ComponentProject(
-          dir = p.projectDir.relativeTo(project.rootDir).invariantSeparatorsPath,
+          dir = p.projectDir.relativeTo(rootDir).invariantSeparatorsPath,
           group = maven?.groupId,
           artifactId = maven?.artifactId,
           minJavaVersion = p.extensions.findByType<OtelJavaExtension>()?.minJavaVersionSupported?.orNull?.majorVersion?.toInt(),
