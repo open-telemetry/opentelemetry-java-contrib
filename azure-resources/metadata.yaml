@@ -1,0 +1,63 @@
+name: azure-resources
+display_name: Azure Resource Detectors
+description: >-
+  Detects the Azure environment the application runs in and adds `cloud.*`,
+  `host.*`, `os.*`, `faas.*`, `service.*` and Azure-specific resource attributes
+  for Azure VMs, App Service, Functions, Container Apps and AKS.
+source_path: azure-resources
+component_types:
+  - library
+docs_url: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/azure-resources/README.md#usage
+usage: >-
+  Add the artifact to the runtime classpath. With SDK autoconfiguration, the App Service,
+  Functions and VM providers are discovered automatically. With declarative SDK
+  configuration, add the `azure` detector to the resource detection list, which also
+  includes Container Apps and AKS. The OpenTelemetry Java agent bundles the artifact but
+  disables the Azure providers by default; enable them with
+  `otel.resource.providers.azure.enabled=true`. The VM and AKS providers query the Azure
+  Instance Metadata Service over HTTP when detected.
+status:
+  stability: alpha
+artifact:
+  group_id: io.opentelemetry.contrib
+  artifact_id: opentelemetry-azure-resources
+min_java_version: 8
+distributions:
+  - name: javaagent
+    repository_url: https://github.com/open-telemetry/opentelemetry-java-instrumentation
+configurations:
+  - type: sdk-autoconfiguration
+    display_name: SDK autoconfiguration
+    description: >-
+      The App Service, Functions and VM resource providers are registered through
+      `ResourceProvider` SPI and run automatically when the artifact is on the runtime
+      classpath. Each provider is skipped if a resource provider that ran earlier, such as
+      another cloud detector, already set `cloud.provider`; attributes from
+      `otel.resource.attributes` are applied later and do not prevent detection. The
+      component has no settings of its own. Individual providers can be
+      toggled with the SDK's `otel.java.enabled.resource.providers` and
+      `otel.java.disabled.resource.providers` properties. The example shows the Java agent
+      flag that enables the Azure providers for an application packaged as `app.jar`.
+    example:
+      language: shell
+      code: |-
+        java -javaagent:opentelemetry-javaagent.jar -Dotel.resource.providers.azure.enabled=true -jar app.jar
+    settings: []
+  - type: declarative
+    component_key: azure
+    location: resource.detection/development.detectors[]
+    display_name: Declarative SDK configuration
+    description: >-
+      Add `azure` to `resource.detection/development.detectors` in the SDK YAML file. The
+      detector covers Functions, App Service and Container Apps, then falls back to AKS and
+      VM detection only if nothing was detected. It does not check for an existing
+      `cloud.provider`. It has no settings.
+    example:
+      language: yaml
+      code: |-
+        file_format: '1.0'
+        resource:
+          detection/development:
+            detectors:
+              - azure:
+    settings: []
