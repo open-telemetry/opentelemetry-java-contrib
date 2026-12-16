@@ -182,6 +182,53 @@ class MetricDataMapperTest {
   }
 
   @Test
+  void exponentialHistogramMappingPreservesZeroMinAndMax() {
+    ExponentialHistogramBuckets positiveBucket =
+        ImmutableExponentialHistogramBuckets.create(1, 10, Arrays.asList(1L, 10L));
+    ExponentialHistogramBuckets negativeBucket =
+        ImmutableExponentialHistogramBuckets.create(1, 0, Collections.emptyList());
+    ExponentialHistogramPointData point =
+        ImmutableExponentialHistogramPointData.create(
+            1,
+            10.0,
+            1L,
+            true,
+            0.0,
+            true,
+            0.0,
+            positiveBucket,
+            negativeBucket,
+            1L,
+            2L,
+            TestData.ATTRIBUTES,
+            makeDoubleExemplars(TraceFlags.getDefault()));
+    MetricData histogramMetric =
+        ImmutableMetricData.createExponentialHistogram(
+            TestData.RESOURCE_FULL,
+            TestData.INSTRUMENTATION_SCOPE_INFO_FULL,
+            "Exponential histogram name",
+            "Exponential histogram description",
+            "ms",
+            ImmutableExponentialHistogramData.create(
+                AggregationTemporality.CUMULATIVE, Collections.singletonList(point)));
+
+    Metric proto = mapToProto(histogramMetric);
+    MetricData result =
+        mapToSdk(
+            proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
+
+    // A present min/max of 0.0 must survive the round trip on the exponential-histogram path too.
+    // The exponential conversion has its own hasMin/hasMax handling, so it needs its own guard:
+    // the explicit-bucket fixtures would not catch a revert to value > 0 here.
+    ExponentialHistogramPointData resultPoint =
+        ((ExponentialHistogramData) result.getData()).getPoints().iterator().next();
+    assertThat(resultPoint.hasMin()).isTrue();
+    assertThat(resultPoint.getMin()).isEqualTo(0.0);
+    assertThat(resultPoint.hasMax()).isTrue();
+    assertThat(resultPoint.getMax()).isEqualTo(0.0);
+  }
+
+  @Test
   void verifyExponentialHistogramMapping() {
     MetricData histogram = makeExponentialHistogram(TraceFlags.getDefault());
     MetricData expected = makeExponentialHistogram(TraceFlags.getSampled());
