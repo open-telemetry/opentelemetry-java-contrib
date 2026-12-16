@@ -69,6 +69,15 @@ class ComponentMetadataValidatorTest {
   fun missingField() = assertError(valid.replacing("usage: Add the dependency.\n", ""), "usage: is required")
 
   @Test
+  fun trailingDocument() = assertError(valid + "\n---\nextra: 1", "invalid YAML")
+
+  @Test
+  fun docsUrlMustBeHttpsWithHost() {
+    assertError(valid.replacing("https://example.com/docs", "https://"), "docs_url: must be an absolute https URL")
+    assertError(valid.replacing("https://example.com/docs", "https://a b"), "docs_url: must be an absolute https URL")
+  }
+
+  @Test
   fun badStability() = assertError(valid.replacing("beta", "great"), "status.stability: must be one of")
 
   @Test

@@ -6,6 +6,7 @@
 package io.opentelemetry.gradle
 
 import com.fasterxml.jackson.core.StreamReadFeature
+import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import java.io.Serializable
@@ -24,7 +25,10 @@ data class ComponentProject(
  */
 object ComponentMetadataValidator {
 
-  private val mapper = YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build()
+  private val mapper = YAMLMapper.builder()
+    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+    .build()
 
   private val STABILITIES = setOf("development", "alpha", "beta", "stable", "deprecated")
   private val COMPONENT_TYPES = setOf("library", "agent-extension", "standalone")
@@ -79,7 +83,14 @@ object ComponentMetadataValidator {
 
     fun docsUrl(o: JsonNode) {
       val url = text(o, "docs_url") ?: return
-      if (!url.startsWith("https://")) err("docs_url", "must be an absolute https URL")
+      val uri = try {
+        java.net.URI(url)
+      } catch (e: java.net.URISyntaxException) {
+        null
+      }
+      if (uri == null || uri.scheme != "https" || uri.host.isNullOrEmpty()) {
+        err("docs_url", "must be an absolute https URL")
+      }
     }
 
     fun status(o: JsonNode) {
