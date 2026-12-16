@@ -14,13 +14,21 @@ import static java.util.stream.Collectors.toList;
 
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigurationException;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.logging.Logger;
 import javax.annotation.Nullable;
 
@@ -99,6 +107,57 @@ public final class JmxScraperConfig {
 
   public Set<String> getTargetSystems() {
     return targetSystems;
+  }
+
+  public static Set<String> getAvailableTargetSystems() {
+    try {
+      Set<String> systems = new TreeSet<>();
+      scanYamlResources("jmx/rules", systems);
+      scanYamlResources("", systems);
+      return unmodifiableSet(systems);
+    } catch (IOException | URISyntaxException e) {
+      throw new IllegalStateException("Unable to list available target systems", e);
+    }
+  }
+
+  private static void scanYamlResources(String resourceDir, Set<String> systems)
+      throws IOException, URISyntaxException {
+    String prefix = resourceDir.isEmpty() ? "" : resourceDir + "/";
+    Enumeration<URL> resources = JmxScraperConfig.class.getClassLoader().getResources(resourceDir);
+    while (resources.hasMoreElements()) {
+      URL url = resources.nextElement();
+      if ("jar".equals(url.getProtocol())) {
+        JarURLConnection connection = (JarURLConnection) url.openConnection();
+        JarFile jarFile = connection.getJarFile();
+        Enumeration<JarEntry> entries = jarFile.entries();
+        while (entries.hasMoreElements()) {
+          String name = entries.nextElement().getName();
+          if (name.startsWith(prefix) && name.endsWith(".yaml")) {
+            String relativeName = name.substring(prefix.length());
+            if (!relativeName.contains("/")) {
+              systems.add(extractSystemName(relativeName));
+            }
+          }
+        }
+      } else if ("file".equals(url.getProtocol())) {
+        File dir = new File(url.toURI());
+        File[] files = dir.listFiles();
+        if (files != null) {
+          for (File file : files) {
+            if (file.isFile() && file.getName().endsWith(".yaml")) {
+              systems.add(extractSystemName(file.getName()));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private static String extractSystemName(String fileName) {
+    if (fileName.endsWith("_unstable.yaml")) {
+      return fileName.substring(0, fileName.length() - "_unstable.yaml".length());
+    }
+    return fileName.substring(0, fileName.length() - ".yaml".length());
   }
 
   /**
