@@ -30,7 +30,7 @@ DEFAULT_BUNDLE_DIR = REPO_ROOT / "build" / "changelog-bundle"
 AUTHOR_FILTER = r"^(?!renovate\[bot\] )"
 SRC_MAIN_JAVA_PATHSPEC = "*/src/main/**/*.java"
 PR_SUFFIX_RE = re.compile(r"\s*\(#(\d+)\)$")
-VERSION_RE = re.compile(r'val stableVersion = "(\d+\.\d+\.\d+)')
+VERSION_RE = re.compile(r'val baseVersion = "(\d+\.\d+\.\d+)')
 ISSUE_REF_RE = re.compile(
     rf"https?://github\.com/{re.escape(REPO)}/(?:issues|pull)/([1-9]\d*)\b"
     r"|(?<![A-Za-z0-9/])#([1-9]\d*)\b"
@@ -141,7 +141,7 @@ def get_version() -> str:
     text = (REPO_ROOT / "version.gradle.kts").read_text(encoding="utf-8")
     match = VERSION_RE.search(text)
     if match is None:
-        raise RuntimeError("Could not determine stableVersion from version.gradle.kts")
+        raise RuntimeError("Could not determine baseVersion from version.gradle.kts")
     return match.group(1)
 
 
