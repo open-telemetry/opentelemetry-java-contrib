@@ -42,7 +42,6 @@ environment variables:
 | otel.inferred.spans.enabled <br/> OTEL_INFERRED_SPANS_ENABLED                                 | `false`                                                                                                                                                                                                                                                           | Enables the inferred spans feature.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | otel.inferred.spans.logging.enabled <br/> OTEL_INFERRED_SPANS_LOGGING_ENABLED                 | `true`                                                                                                                                                                                                                                                            | By default, async profiler prints warning messages about missing JVM symbols to standard output. Set this option to `false` to suppress such messages                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | otel.inferred.spans.backup.diagnostic.files <br/> OTEL_INFERRED_SPANS_BACKUP_DIAGNOSTIC_FILES | `false`                                                                                                                                                                                                                                                           | Do not delete the temporary profiling files, can be used later to reproduce in case of issues.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| otel.inferred.spans.safe.mode <br/> OTEL_INFERRED_SPANS_SAFE_MODE                             | `0`                                                                                                                                                                                                                                                               | Can be used for analysis: the Async Profiler's area that deals with recovering stack trace frames is known to be sensitive in some systems. It is used as a bit mask using values are between 0 and 31, where 0 enables all recovery attempts and 31 disables all five (corresponding 1, 2, 4, 8 and 16).                                                                                                                                                                                                                                                                                                                         |
 | otel.inferred.spans.post.processing.enabled <br/> OTEL_INFERRED_SPANS_POST_PROCESSING_ENABLED | `true`                                                                                                                                                                                                                                                            | Can be used to test the effect of the async-profiler in isolation from the agent's post-processing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | otel.inferred.spans.sampling.interval <br/> OTEL_INFERRED_SPANS_SAMPLING_INTERVAL             | `50ms`                                                                                                                                                                                                                                                            | he frequency at which stack traces are gathered within a profiling session. The lower you set it, the more accurate the durations will be. This comes at the expense of higher overhead and more spans for potentially irrelevant operations. The minimal duration of a profiling-inferred span is the same as the value of this setting.                                                                                                                                                                                                                                                                                         |
 | otel.inferred.spans.min.duration <br/> OTEL_INFERRED_SPANS_MIN_DURATION                       | `0ms`                                                                                                                                                                                                                                                             | The minimum duration of an inferred span. Note that the min duration is also implicitly set by the sampling interval. However, increasing the sampling interval also decreases the accuracy of the duration of inferred spans.                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -66,12 +65,12 @@ tracer_provider:
   processors:
     - inferred_spans/development:
         enabled: true # true by default unlike autoconfiguration described above
-        sampling_interval: 25ms
+        sampling_interval: 25 # milliseconds
         included_classes: "org.example.myapp.*"
         excluded_classes: "java.*"
-        min_duration: 10ms
-        interval: 5s
-        duration: 5s
+        min_duration: 10 # milliseconds
+        interval: 5000 # milliseconds
+        duration: 5000 # milliseconds
         lib_directory: "/var/tmp"
         parent_override_handler: "com.example.MyParentOverrideHandler"
 ```
@@ -79,6 +78,9 @@ tracer_provider:
 All the same settings as for [autoconfiguration](#autoconfiguration) can be used here,
 just with the `otel.inferred.spans.` prefix stripped.
 For example, `otel.inferred.spans.sampling.interval` becomes `sampling_interval` in YAML.
+Duration settings (`sampling_interval`, `min_duration`, `interval`, `duration`) must be
+integers in milliseconds; duration strings such as `10ms` are not supported and are ignored,
+so the default value is used.
 
 ### Manual SDK setup
 
@@ -241,7 +243,6 @@ In this screenshot, we can see several problems at once
 ## Component owners
 
 * [Jack Shirazi](https://github.com/jackshirazi), Elastic
-* [Jonas Kunz](https://github.com/jonaskunz), Elastic
 * [Sylvain Juge](https://github.com/sylvainjuge), Elastic
 
 See the [component maintenance policy](../MAINTENANCE.md#component-ownership) for owner responsibilities and

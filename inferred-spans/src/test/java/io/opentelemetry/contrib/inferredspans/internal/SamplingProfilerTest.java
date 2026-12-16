@@ -138,25 +138,13 @@ class SamplingProfilerTest {
   void testStartCommand() {
     setupProfiler(false);
     assertThat(setup.profiler.createStartCommand())
-        .isEqualTo(
-            "start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=5ms,filter,file=null,safemode=0");
+        .isEqualTo("start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=5ms,filter,file=null");
 
     setup.close();
     setupProfiler(config -> config.startScheduledProfiling(false).profilerLoggingEnabled(false));
     assertThat(setup.profiler.createStartCommand())
         .isEqualTo(
-            "start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=5ms,filter,file=null,safemode=0,loglevel=none");
-
-    setup.close();
-    setupProfiler(config ->
-        config
-            .startScheduledProfiling(false)
-            .profilerLoggingEnabled(false)
-            .samplingInterval(Duration.ofMillis(10))
-            .asyncProfilerSafeMode(14));
-    assertThat(setup.profiler.createStartCommand())
-        .isEqualTo(
-            "start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=10ms,filter,file=null,safemode=14,loglevel=none");
+            "start,jfr,clock=m,event=wall,nobatch,cstack=n,interval=5ms,filter,file=null,loglevel=none");
   }
 
   @Test

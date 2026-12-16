@@ -85,7 +85,6 @@ class InferredSpansAutoConfigTest {
       InferredSpansConfiguration config = processor.profiler.getConfig();
       assertThat(config.isProfilingLoggingEnabled()).isFalse();
       assertThat(config.isBackupDiagnosticFiles()).isTrue();
-      assertThat(config.getAsyncProfilerSafeMode()).isEqualTo(16);
       assertThat(config.getSamplingInterval()).isEqualTo(Duration.ofMillis(7));
       assertThat(wildcardsAsStrings(config.getIncludedClasses()))
           .containsExactly("foo*23", "bar.baz");

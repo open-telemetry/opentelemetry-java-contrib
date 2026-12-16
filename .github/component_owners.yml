@@ -84,11 +84,9 @@ components:
     - vincentfree
   span-stacktrace:
     - jackshirazi
-    - jonaskunz
     - sylvainjuge
   inferred-spans:
     - jackshirazi
-    - jonaskunz
     - sylvainjuge
   opamp-client:
     - LikeTheSalad

@@ -102,7 +102,6 @@ class InferredSpansSpanProcessorProviderTest {
           .satisfies(config -> {
             assertThat(config).extracting("profilerLoggingEnabled").isEqualTo(false);
             assertThat(config).extracting("backupDiagnosticFiles").isEqualTo(true);
-            assertThat(config).extracting("asyncProfilerSafeMode").isEqualTo(7);
             assertThat(config).extracting("postProcessingEnabled").isEqualTo(false);
             assertThat(config).extracting("samplingInterval").isEqualTo(Duration.ofMillis(7));
             assertThat(config)

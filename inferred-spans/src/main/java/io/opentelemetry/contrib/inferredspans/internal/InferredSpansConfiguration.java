@@ -24,7 +24,6 @@ public class InferredSpansConfiguration {
   private final boolean enabled;
   private final boolean profilerLoggingEnabled;
   private final boolean backupDiagnosticFiles;
-  private final int asyncProfilerSafeMode;
   private final boolean postProcessingEnabled;
   private final Duration samplingInterval;
   private final Duration inferredSpansMinDuration;
@@ -40,7 +39,6 @@ public class InferredSpansConfiguration {
       boolean enabled,
       boolean profilerLoggingEnabled,
       boolean backupDiagnosticFiles,
-      int asyncProfilerSafeMode,
       boolean postProcessingEnabled,
       Duration samplingInterval,
       Duration inferredSpansMinDuration,
@@ -53,7 +51,6 @@ public class InferredSpansConfiguration {
     this.enabled = enabled;
     this.profilerLoggingEnabled = profilerLoggingEnabled;
     this.backupDiagnosticFiles = backupDiagnosticFiles;
-    this.asyncProfilerSafeMode = asyncProfilerSafeMode;
     this.postProcessingEnabled = postProcessingEnabled;
     this.samplingInterval = samplingInterval;
     this.inferredSpansMinDuration = inferredSpansMinDuration;
@@ -71,10 +68,6 @@ public class InferredSpansConfiguration {
 
   public boolean isProfilingLoggingEnabled() {
     return profilerLoggingEnabled;
-  }
-
-  public int getAsyncProfilerSafeMode() {
-    return asyncProfilerSafeMode;
   }
 
   public Duration getSamplingInterval() {

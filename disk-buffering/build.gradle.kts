@@ -21,7 +21,7 @@ dependencies {
   testImplementation("org.mockito:mockito-inline")
   testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
 
-  protos("io.opentelemetry.proto:opentelemetry-proto:1.11.1-alpha@jar")
+  protos("io.opentelemetry.proto:opentelemetry-proto:1.12.0-alpha@jar")
 }
 
 val setupProtos = tasks.register<Sync>("setupProtos") {

@@ -42,7 +42,7 @@ public final class PropertiesCustomizer implements Function<ConfigProperties, Ma
     long intervalLegacy = config.getLong(JMX_INTERVAL_LEGACY, -1);
     if (config.getDuration(METRIC_EXPORT_INTERVAL) == null && intervalLegacy >= 0) {
       logger.warning(
-          METRIC_EXPORT_INTERVAL
+          JMX_INTERVAL_LEGACY
               + " deprecated option is used, replacing with '"
               + METRIC_EXPORT_INTERVAL
               + "' metric sdk configuration is recommended");

@@ -10,6 +10,7 @@ import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOU
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PLATFORM;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_REGION;
+import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_INSTANCE;
 import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_NAME;
 import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_VERSION;
 import static java.util.Collections.emptyMap;
@@ -58,6 +59,7 @@ class LambdaResourceTest {
     envVars.put("AWS_REGION", "us-east-1");
     envVars.put("AWS_LAMBDA_FUNCTION_NAME", "my-function");
     envVars.put("AWS_LAMBDA_FUNCTION_VERSION", "1.2.3");
+    envVars.put("AWS_LAMBDA_LOG_STREAM_NAME", "2026/12/10/[1.2.3]2f399eb14537447da05ab2a2e39309de");
 
     Resource resource = LambdaResource.buildResource(envVars);
     Attributes attributes = resource.getAttributes();
@@ -69,7 +71,8 @@ class LambdaResourceTest {
             entry(CLOUD_PLATFORM, "aws_lambda"),
             entry(CLOUD_REGION, "us-east-1"),
             entry(FAAS_NAME, "my-function"),
-            entry(FAAS_VERSION, "1.2.3"));
+            entry(FAAS_VERSION, "1.2.3"),
+            entry(FAAS_INSTANCE, "2026/12/10/[1.2.3]2f399eb14537447da05ab2a2e39309de"));
   }
 
   @Test
