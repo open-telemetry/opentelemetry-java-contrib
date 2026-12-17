@@ -10,6 +10,8 @@ import static java.util.logging.Level.WARNING;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -190,7 +192,7 @@ class ParseBuddy {
     @Nullable
     private static SAXParserFactory getSaxParserFactory() {
       try {
-        SAXParserFactory factory = SAXParserFactory.newInstance();
+        SAXParserFactory factory = newSaxParserFactory();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
         factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
@@ -200,6 +202,19 @@ class ParseBuddy {
         logger.log(FINE, "XML parser not available.", throwable);
       }
       return null;
+    }
+
+    private static SAXParserFactory newSaxParserFactory() throws Throwable {
+      try {
+        // prefer jdk xml parser
+        Method method = SAXParserFactory.class.getMethod("newDefaultInstance");
+        return (SAXParserFactory) method.invoke(null);
+      } catch (NoSuchMethodException | IllegalAccessException ignored) {
+        // fall back to newInstance when newDefaultInstance method is not available
+      } catch (InvocationTargetException e) {
+        throw e.getCause();
+      }
+      return SAXParserFactory.newInstance();
     }
   }
 
