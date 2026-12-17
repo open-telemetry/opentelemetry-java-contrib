@@ -6,12 +6,12 @@
 package io.opentelemetry.contrib.sampler.cel.internal;
 
 import dev.cel.common.CelValidationException;
-import io.opentelemetry.api.incubator.config.DeclarativeConfigException;
-import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;
+import io.opentelemetry.api.config.DeclarativeConfigException;
+import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.contrib.sampler.cel.CelBasedSampler;
 import io.opentelemetry.contrib.sampler.cel.CelBasedSamplerBuilder;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.DeclarativeConfiguration;
-import io.opentelemetry.sdk.autoconfigure.spi.internal.ComponentProvider;
+import io.opentelemetry.sdk.autoconfigure.spi.declarativeconfig.ComponentProvider;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
 import java.util.List;
 

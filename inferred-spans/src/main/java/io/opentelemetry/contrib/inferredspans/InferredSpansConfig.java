@@ -7,11 +7,11 @@ package io.opentelemetry.contrib.inferredspans;
 
 import static java.util.stream.Collectors.toList;
 
-import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;
+import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.SpanContext;
-import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigBridge;
-import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigDurationUtil;
+import io.opentelemetry.contrib.inferredspans.internal.bridge.DeclarativeConfigBridge;
+import io.opentelemetry.contrib.inferredspans.internal.bridge.DeclarativeConfigDurationUtil;
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 import io.opentelemetry.sdk.trace.SpanProcessor;
 import java.util.Arrays;

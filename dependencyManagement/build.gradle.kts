@@ -2,6 +2,7 @@ plugins {
   `java-platform`
 }
 
+val oteSdkVersion = "1.69.0-alpha"
 val otelInstrumentationVersion = "2.34.0-alpha"
 val semconvVersion = "1.45.0"
 
@@ -15,6 +16,7 @@ dependencies {
   // (the constraints section below doesn't have this issue, and will only show up
   // as runtime dependencies if they are actually used as runtime dependencies)
   api(platform("io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:${otelInstrumentationVersion}"))
+  api(platform("io.opentelemetry:opentelemetry-bom-alpha:${oteSdkVersion}"))
   api(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
   api(platform("com.google.protobuf:protobuf-bom:4.36.2"))
   api(platform("com.squareup.okhttp3:okhttp-bom:5.5.1"))
