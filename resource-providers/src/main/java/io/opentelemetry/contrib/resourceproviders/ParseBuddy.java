@@ -18,6 +18,7 @@ import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.annotation.Nullable;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
@@ -124,6 +125,9 @@ class ParseBuddy {
       return null;
     }
     SAXParser saxParser = SaxParserFactoryHolder.saxParserFactory.newSAXParser();
+    // set allowed protocols for loading external dtd and schema
+    saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+    saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
     saxParser.parse(inputStream, handler);
     return handler.displayName;
   }
@@ -186,7 +190,12 @@ class ParseBuddy {
     @Nullable
     private static SAXParserFactory getSaxParserFactory() {
       try {
-        return SAXParserFactory.newInstance();
+        SAXParserFactory factory = SAXParserFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        return factory;
       } catch (Throwable throwable) {
         logger.log(FINE, "XML parser not available.", throwable);
       }
