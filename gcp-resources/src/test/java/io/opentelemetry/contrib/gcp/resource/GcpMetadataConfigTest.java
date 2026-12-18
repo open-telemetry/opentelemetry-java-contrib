@@ -347,7 +347,8 @@ class GcpMetadataConfigTest {
         new GcpMetadataConfig(new EnvVarMock(singletonMap("GCE_METADATA_HOST", invalidHost)));
 
     assertThatThrownBy(() -> config.openConnection("project/project-id"))
-        .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining(invalidHost);
     assertThat(config.getProjectId()).isNull();
     verify(0, getRequestedFor(anyUrl()));
   }
@@ -358,7 +359,8 @@ class GcpMetadataConfigTest {
     GcpMetadataConfig config = new GcpMetadataConfig(invalidUrl);
 
     assertThatThrownBy(() -> config.openConnection("project/project-id"))
-        .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining(invalidUrl);
     assertThat(config.getProjectId()).isNull();
   }
 

@@ -269,7 +269,7 @@ final class GcpMetadataConfig {
   HttpURLConnection openConnection(String attributeName) throws IOException {
     MetadataBaseUrl baseUrl = getMetadataBaseUrl();
     if (!baseUrl.valid) {
-      throw new IllegalArgumentException("Invalid metadata URL");
+      throw new IllegalArgumentException("Invalid metadata URL: " + baseUrl.url);
     }
     URL url = new URL(baseUrl.url + attributeName);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
