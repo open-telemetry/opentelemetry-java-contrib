@@ -22,6 +22,8 @@ import com.fasterxml.jackson.core.JsonToken;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.common.AttributesBuilder;
+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 import java.io.IOException;
 import java.util.HashMap;
@@ -35,7 +37,7 @@ import java.util.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
 /** Resource provider for Azure virtual machines. */
-public final class AzureVmResourceProvider extends CloudResourceProvider {
+public final class AzureVmResourceProvider implements ConditionalResourceProvider {
 
   private static final Map<String, Entry> COMPUTE_MAPPING = new HashMap<>();
 
@@ -68,13 +70,17 @@ public final class AzureVmResourceProvider extends CloudResourceProvider {
 
   @Override
   public int order() {
-    // run after the fast cloud resource providers that only check environment variables
-    // and after the AKS provider
+    // Run after HostResourceProvider and before platform-specific Azure providers.
     return 100;
   }
 
   @Override
-  public Resource createResource() {
+  public boolean shouldApply(ConfigProperties config, Resource existing) {
+    return existing.getAttribute(CLOUD_PROVIDER) == null;
+  }
+
+  @Override
+  public Resource createResource(ConfigProperties config) {
     return client
         .get()
         .map(body -> parseMetadata(body, COMPUTE_MAPPING, AZURE_VM))
