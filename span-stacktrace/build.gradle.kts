@@ -11,7 +11,6 @@ dependencies {
   compileOnly("com.google.auto.service:auto-service-annotations")
 
   api("io.opentelemetry:opentelemetry-sdk")
-  implementation("io.opentelemetry:opentelemetry-api-incubator")
   testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
 
   compileOnly("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure")
@@ -20,7 +19,6 @@ dependencies {
   testImplementation("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure")
   testImplementation("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi")
   testImplementation("io.opentelemetry:opentelemetry-sdk-extension-declarative-config")
-  testImplementation("io.opentelemetry.instrumentation:opentelemetry-declarative-config-bridge")
 
   compileOnly("io.opentelemetry.semconv:opentelemetry-semconv")
   testImplementation("io.opentelemetry.semconv:opentelemetry-semconv")

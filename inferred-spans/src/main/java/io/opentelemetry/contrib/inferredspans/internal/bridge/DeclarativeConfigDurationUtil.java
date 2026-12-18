@@ -19,6 +19,9 @@ import javax.annotation.Nullable;
  * <p>For other declarative-config implementations, this utility expects duration values to already
  * be normalized to integer milliseconds, which means string durations in declarative YAML are not
  * accepted.
+ *
+ * <p>This class is internal and is hence not for public use. Its APIs are unstable and can change
+ * at any time.
  */
 public final class DeclarativeConfigDurationUtil {
 

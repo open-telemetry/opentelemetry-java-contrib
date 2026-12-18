@@ -8,7 +8,12 @@ package io.opentelemetry.contrib.dynamic.policy.internal.bridge;
 import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 
-/** Exposes flat {@link ConfigProperties} through the declarative configuration APIs. */
+/**
+ * Exposes flat {@link ConfigProperties} through the declarative configuration APIs.
+ *
+ * <p>This class is internal and is hence not for public use. Its APIs are unstable and can change
+ * at any time.
+ */
 public final class DeclarativeConfigBridge {
 
   /**
