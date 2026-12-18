@@ -88,7 +88,7 @@ object ComponentMetadataValidator {
       } catch (e: java.net.URISyntaxException) {
         null
       }
-      if (uri == null || uri.scheme != "https" || uri.host.isNullOrEmpty()) {
+      if (uri == null || !"https".equals(uri.scheme, ignoreCase = true) || uri.host.isNullOrEmpty()) {
         err("docs_url", "must be an absolute https URL")
       }
     }
