@@ -95,6 +95,9 @@ testing against a local metadata emulator), set the `GCE_METADATA_HOST` environm
 export GCE_METADATA_HOST=127.0.0.1:8080
 ```
 
+If `GCE_METADATA_HOST` is set to a malformed value, GCP resource detection is disabled rather than
+falling back to `metadata.google.internal`.
+
 ## Component Owners
 
 * [Josh Suereth](https://github.com/jsuereth), Google
