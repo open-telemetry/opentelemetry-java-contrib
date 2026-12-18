@@ -10,6 +10,8 @@ import static java.util.logging.Level.WARNING;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -18,11 +20,13 @@ import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.annotation.Nullable;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /** Helper class for parsing webserver xml files from various locations. */
@@ -111,7 +115,12 @@ class ParseBuddy {
         }
       }
     } catch (Exception exception) {
-      logger.log(WARNING, "Failed to parse descriptor", exception);
+      // SAXNotRecognizedException is thrown when setProperty is called with a property that the
+      // parser doesn't recognize
+      logger.log(
+          exception instanceof SAXNotRecognizedException ? FINE : WARNING,
+          "Failed to parse descriptor",
+          exception);
     }
 
     return null;
@@ -124,6 +133,10 @@ class ParseBuddy {
       return null;
     }
     SAXParser saxParser = SaxParserFactoryHolder.saxParserFactory.newSAXParser();
+    // set allowed protocols for loading external dtd and schema
+    // setting these properties will fail on pre-JAXP 1.5 parsers e.g. Apache Xerces 2.12.2
+    saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+    saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
     saxParser.parse(inputStream, handler);
     return handler.displayName;
   }
@@ -186,11 +199,29 @@ class ParseBuddy {
     @Nullable
     private static SAXParserFactory getSaxParserFactory() {
       try {
-        return SAXParserFactory.newInstance();
+        SAXParserFactory factory = newSaxParserFactory();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        return factory;
       } catch (Throwable throwable) {
         logger.log(FINE, "XML parser not available.", throwable);
       }
       return null;
+    }
+
+    private static SAXParserFactory newSaxParserFactory() throws Throwable {
+      try {
+        // prefer jdk xml parser
+        Method method = SAXParserFactory.class.getMethod("newDefaultInstance");
+        return (SAXParserFactory) method.invoke(null);
+      } catch (NoSuchMethodException | IllegalAccessException ignored) {
+        // fall back to newInstance when newDefaultInstance method is not available
+      } catch (InvocationTargetException e) {
+        throw e.getCause();
+      }
+      return SAXParserFactory.newInstance();
     }
   }
 
