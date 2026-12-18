@@ -5,7 +5,8 @@
 
 package io.opentelemetry.contrib.aws.resource;
 
-import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CLOUD_PROVIDER;
+import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CLOUD_PLATFORM;
+import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AWS_LAMBDA;
 
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;
@@ -22,7 +23,7 @@ public final class Ec2ResourceProvider implements ConditionalResourceProvider {
   @Override
   public boolean shouldApply(ConfigProperties config, Resource existing) {
     // skip when running on lambda
-    return existing.getAttribute(CLOUD_PROVIDER) == null;
+    return AWS_LAMBDA.equals(existing.getAttribute(CLOUD_PLATFORM));
   }
 
   @Override
