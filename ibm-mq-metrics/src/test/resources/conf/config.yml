@@ -120,6 +120,10 @@ metrics:
     enabled: true
   "ibm.mq.message.count":  # Message count
     enabled: true
+  "ibm.mq.inhibit.get":
+    enabled: true
+  "ibm.mq.inhibit.put":
+    enabled: true
   "ibm.mq.open.input.count":  # Count of applications sending messages to the queue
     enabled: true
   "ibm.mq.open.output.count":  # Count of applications consuming messages from the queue

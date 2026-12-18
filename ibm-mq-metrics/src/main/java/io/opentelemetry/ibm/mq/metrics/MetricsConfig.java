@@ -55,6 +55,14 @@ public final class MetricsConfig {
     return isEnabled("ibm.mq.message.count");
   }
 
+  public boolean isIbmMqInhibitGetEnabled() {
+    return isEnabled("ibm.mq.inhibit.get");
+  }
+
+  public boolean isIbmMqInhibitPutEnabled() {
+    return isEnabled("ibm.mq.inhibit.put");
+  }
+
   public boolean isIbmMqOpenInputCountEnabled() {
     return isEnabled("ibm.mq.open.input.count");
   }
