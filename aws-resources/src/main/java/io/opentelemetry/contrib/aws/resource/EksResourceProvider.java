@@ -10,9 +10,15 @@ import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 
 /** {@link ResourceProvider} for automatically configuring {@link EksResource}. */
-public final class EksResourceProvider extends CloudResourceProvider {
+public final class EksResourceProvider implements ResourceProvider {
   @Override
   public Resource createResource(ConfigProperties config) {
     return EksResource.get();
+  }
+
+  @Override
+  public int order() {
+    // runs after Ec2ResourceProvider
+    return 200;
   }
 }
