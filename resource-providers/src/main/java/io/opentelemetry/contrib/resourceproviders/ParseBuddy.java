@@ -26,6 +26,7 @@ import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /** Helper class for parsing webserver xml files from various locations. */
@@ -114,7 +115,12 @@ class ParseBuddy {
         }
       }
     } catch (Exception exception) {
-      logger.log(WARNING, "Failed to parse descriptor", exception);
+      // SAXNotRecognizedException is thrown when setProperty is called with a property that the
+      // parser doesn't recognize
+      logger.log(
+          exception instanceof SAXNotRecognizedException ? FINE : WARNING,
+          "Failed to parse descriptor",
+          exception);
     }
 
     return null;
@@ -128,6 +134,7 @@ class ParseBuddy {
     }
     SAXParser saxParser = SaxParserFactoryHolder.saxParserFactory.newSAXParser();
     // set allowed protocols for loading external dtd and schema
+    // setting these properties will fail on pre-JAXP 1.5 parsers e.g. Apache Xerces 2.12.2
     saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
     saxParser.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
     saxParser.parse(inputStream, handler);

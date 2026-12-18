@@ -39,6 +39,9 @@ class ParseBuddyTest {
   @SuppressWarnings("NonFinalStaticField")
   private static Path externalEntityFile;
 
+  @SuppressWarnings("NonFinalStaticField")
+  private static Path externalDtdFile;
+
   final Path path = Paths.get("dir/");
   final Path webXml = Paths.get("dir/WEB-INF/web.xml");
   final Path applicationXml = Paths.get("dir/META-INF/application.xml");
@@ -53,6 +56,8 @@ class ParseBuddyTest {
   static void setUp(@TempDir Path tempDir) throws IOException {
     externalEntityFile = Files.createTempFile(tempDir, "external-entity", ".txt");
     Files.write(externalEntityFile, "unexpected".getBytes(UTF_8));
+    externalDtdFile = Files.createTempFile(tempDir, "external-dtd", ".dtd");
+    Files.write(externalDtdFile, "this is not a valid DTD".getBytes(UTF_8));
   }
 
   private static InputStream toStream(String content) {
@@ -96,7 +101,14 @@ class ParseBuddyTest {
                 "<!DOCTYPE web-app [<!ENTITY external SYSTEM \""
                     + externalEntityFile.toUri().toASCIIString()
                     + "\">]>"
-                    + "<web-app><display-name>&external;goats</display-name></web-app>")));
+                    + "<web-app><display-name>&external;goats</display-name></web-app>")),
+        Arguments.of(
+            named(
+                "external parameter entity",
+                "<!DOCTYPE web-app [<!ENTITY % definitions SYSTEM \""
+                    + externalDtdFile.toUri().toASCIIString()
+                    + "\">%definitions;]>"
+                    + webXmlContent)));
   }
 
   @Test
