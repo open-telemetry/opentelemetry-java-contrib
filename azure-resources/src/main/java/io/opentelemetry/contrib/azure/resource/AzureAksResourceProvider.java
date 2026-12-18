@@ -5,9 +5,15 @@
 
 package io.opentelemetry.contrib.azure.resource;
 
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_PLATFORM;
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AZURE_AKS;
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AZURE_VM;
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudProviderIncubatingValues.AZURE;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.K8S_CLUSTER_NAME;
 
+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,7 +21,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /** Resource provider for Azure Kubernetes Service (AKS). */
-public final class AzureAksResourceProvider extends CloudResourceProvider {
+public final class AzureAksResourceProvider implements ConditionalResourceProvider {
 
   private static final Map<String, AzureVmResourceProvider.Entry> COMPUTE_MAPPING = new HashMap<>();
 
@@ -55,13 +61,21 @@ public final class AzureAksResourceProvider extends CloudResourceProvider {
 
   @Override
   public int order() {
-    // run after the fast cloud resource providers that only check environment variables
-    // and before the VM provider
-    return 100;
+    // Run after the VM provider so AKS attributes override generic Azure VM attributes.
+    return 200;
   }
 
   @Override
-  public Resource createResource() {
+  public boolean shouldApply(ConfigProperties config, Resource existing) {
+    String cloudProvider = existing.getAttribute(CLOUD_PROVIDER);
+    String cloudPlatform = existing.getAttribute(CLOUD_PLATFORM);
+    return cloudProvider == null
+        || (AZURE.equals(cloudProvider)
+            && (cloudPlatform == null || AZURE_VM.equals(cloudPlatform)));
+  }
+
+  @Override
+  public Resource createResource(ConfigProperties config) {
     if (environment.get(KUBERNETES_SERVICE_HOST) == null) {
       return Resource.empty();
     }
