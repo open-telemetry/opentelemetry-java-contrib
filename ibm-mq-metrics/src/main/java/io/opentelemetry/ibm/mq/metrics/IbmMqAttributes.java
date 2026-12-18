@@ -18,7 +18,7 @@ public final class IbmMqAttributes {
   /** The name of the IBM queue manager */
   public static final AttributeKey<String> IBM_MQ_QUEUE_MANAGER = stringKey("ibm.mq.queue.manager");
 
-  /** The system-specific name of the messaging operation. */
+  /** The message destination name. */
   public static final AttributeKey<String> MESSAGING_DESTINATION_NAME =
       stringKey("messaging.destination.name");
 
