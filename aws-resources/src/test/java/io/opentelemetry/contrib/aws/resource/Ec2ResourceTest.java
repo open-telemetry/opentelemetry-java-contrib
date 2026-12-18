@@ -23,6 +23,8 @@ import com.linecorp.armeria.common.HttpStatus;
 import com.linecorp.armeria.common.MediaType;
 import com.linecorp.armeria.testing.junit5.server.mock.MockWebServerExtension;
 import io.opentelemetry.api.common.Attributes;
+import io.opentelemetry.common.ComponentLoader;
+import io.opentelemetry.sdk.autoconfigure.spi.Ordered;
 import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.semconv.SchemaUrls;
@@ -145,5 +147,16 @@ class Ec2ResourceTest {
     // it up.
     assertThat(ServiceLoader.load(ResourceProvider.class))
         .anyMatch(Ec2ResourceProvider.class::isInstance);
+  }
+
+  @Test
+  void orderedAfterOtherProviders() {
+    assertThat(
+            Ordered.loadOrderedList(
+                ComponentLoader.forClassLoader(Ec2ResourceTest.class.getClassLoader()),
+                ResourceProvider.class))
+        .filteredOn(CloudResourceProvider.class::isInstance)
+        .last()
+        .isInstanceOf(Ec2ResourceProvider.class);
   }
 }
