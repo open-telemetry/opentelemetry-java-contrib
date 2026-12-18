@@ -288,13 +288,13 @@ final class GcpMetadataConfig {
   }
 
   private String getMetadataBaseUrl() {
-    String baseUrl = url;
+    String baseUrl = this.url;
     if (baseUrl == null) {
       synchronized (urlLock) {
-        baseUrl = url;
+        baseUrl = this.url;
         if (baseUrl == null) {
           baseUrl = resolveMetadataBaseUrl(Objects.requireNonNull(environmentVariables));
-          url = baseUrl;
+          this.url = baseUrl;
         }
       }
     }
