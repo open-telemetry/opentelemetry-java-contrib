@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
+import io.github.netmikey.logunit.api.LogCapturer;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.util.HashMap;
@@ -27,14 +28,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.event.Level;
 
 @WireMockTest(httpPort = 8090)
 class GcpMetadataConfigTest {
+  @RegisterExtension
+  LogCapturer logs = LogCapturer.create().captureForType(GcpMetadataConfig.class, Level.WARN);
+
   private static final String mockProjectId = "pid";
   private static final String mockZone = "country-region-zone";
   private static final String mockRegion = "country-region1";
@@ -422,5 +428,21 @@ class GcpMetadataConfigTest {
     GcpMetadataConfig config = new GcpMetadataConfig("http://localhost:8090/");
     assertThat(config.getProjectId()).isNull();
     verify(0, getRequestedFor(urlEqualTo("/redirected")));
+  }
+
+  @Test
+  void testInvalidGceMetadataHostLogsWarning() {
+    GcpMetadataConfig config =
+        new GcpMetadataConfig(
+            new EnvVarMock(singletonMap("GCE_METADATA_HOST", "http://localhost:8090")));
+
+    assertThat(config.getProjectId()).isNull();
+    assertThat(logs.getEvents())
+        .anySatisfy(event -> {
+          assertThat(event.getLevel()).isEqualTo(Level.WARN);
+          assertThat(event.getMessage()).contains("GCP resource detection disabled");
+          assertThat(event.getThrowable().getMessage())
+              .contains("http://http://localhost:8090/computeMetadata/v1/");
+        });
   }
 }

@@ -6,6 +6,7 @@
 package io.opentelemetry.contrib.gcp.resource;
 
 import static java.util.logging.Level.FINE;
+import static java.util.logging.Level.WARNING;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -255,8 +256,11 @@ final class GcpMetadataConfig {
           return value.isEmpty() ? null : value;
         }
       }
-    } catch (IOException | IllegalArgumentException e) {
+    } catch (IOException e) {
       LOGGER.log(FINE, e, () -> "Failed to fetch GCP metadata attribute: " + attributeName);
+    } catch (IllegalArgumentException e) {
+      LOGGER.log(
+          WARNING, e, () -> "Failed to resolve GCP metadata URL; GCP resource detection disabled");
     } finally {
       if (connection != null) {
         connection.disconnect();
