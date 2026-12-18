@@ -84,6 +84,20 @@ For users of Java Agent v2.2.0 and later, the GCP resource detectors can be
 enabled by following the instructions provided in the
 [agent configuration documentation](https://opentelemetry.io/docs/languages/java/automatic/configuration/#enable-resource-providers-that-are-disabled-by-default).
 
+## Configuration
+
+The detector queries the GCP metadata server at `metadata.google.internal` by default with a 2s
+connect timeout and a 5s read timeout. To override the metadata server host (for example, when
+testing against a local metadata emulator), set the `GCE_METADATA_HOST` environment variable to a
+`host[:port]` value without a URL scheme:
+
+```shell
+export GCE_METADATA_HOST=127.0.0.1:8080
+```
+
+If `GCE_METADATA_HOST` is set to a malformed value, GCP resource detection is disabled rather than
+falling back to `metadata.google.internal`.
+
 ## Component Owners
 
 * [Josh Suereth](https://github.com/jsuereth), Google
