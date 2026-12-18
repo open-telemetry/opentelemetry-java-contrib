@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -51,7 +52,7 @@ final class GcpMetadataConfig {
   private final int readTimeoutMs;
   private final Map<String, String> cachedAttributes = new ConcurrentHashMap<>();
   private final Object urlLock = new Object();
-  @Nullable private volatile String url;
+  @Nullable private volatile MetadataBaseUrl url;
 
   private GcpMetadataConfig() {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
@@ -74,7 +75,7 @@ final class GcpMetadataConfig {
     this.environmentVariables = null;
     this.connectTimeoutMs = connectTimeoutMs;
     this.readTimeoutMs = readTimeoutMs;
-    this.url = url;
+    this.url = validateMetadataBaseUrl(url);
   }
 
   // Returns null on failure to retrieve from metadata server
@@ -266,19 +267,11 @@ final class GcpMetadataConfig {
 
   // Visible for testing
   HttpURLConnection openConnection(String attributeName) throws IOException {
-    URL url = new URL(getMetadataBaseUrl() + attributeName);
-    String protocol = url.getProtocol();
-    String authority = url.getAuthority();
-    String host = url.getHost();
-    int port = url.getPort();
-    if ((!"http".equals(protocol) && !"https".equals(protocol))
-        || authority == null
-        || authority.endsWith(":")
-        || host == null
-        || host.isEmpty()
-        || (port != -1 && (port < 1 || port > 65535))) {
+    MetadataBaseUrl baseUrl = getMetadataBaseUrl();
+    if (!baseUrl.valid) {
       throw new IllegalArgumentException("Invalid metadata URL");
     }
+    URL url = new URL(baseUrl.url + attributeName);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     connection.setConnectTimeout(connectTimeoutMs);
     connection.setReadTimeout(readTimeoutMs);
@@ -287,8 +280,8 @@ final class GcpMetadataConfig {
     return connection;
   }
 
-  private String getMetadataBaseUrl() {
-    String baseUrl = this.url;
+  private MetadataBaseUrl getMetadataBaseUrl() {
+    MetadataBaseUrl baseUrl = this.url;
     if (baseUrl == null) {
       synchronized (urlLock) {
         baseUrl = this.url;
@@ -301,11 +294,53 @@ final class GcpMetadataConfig {
     return baseUrl;
   }
 
-  private static String resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
+  private static MetadataBaseUrl resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
     String host = environmentVariables.get(GCE_METADATA_HOST_ENV);
     if (host == null || host.trim().isEmpty()) {
-      return "http://" + DEFAULT_METADATA_HOST + METADATA_PATH;
+      return MetadataBaseUrl.valid("http://" + DEFAULT_METADATA_HOST + METADATA_PATH);
     }
-    return "http://" + host.trim() + METADATA_PATH;
+    return validateMetadataBaseUrl("http://" + host.trim() + METADATA_PATH);
+  }
+
+  private static MetadataBaseUrl validateMetadataBaseUrl(String candidate) {
+    return isValidMetadataBaseUrl(candidate)
+        ? MetadataBaseUrl.valid(candidate)
+        : MetadataBaseUrl.invalid(candidate);
+  }
+
+  private static boolean isValidMetadataBaseUrl(String candidate) {
+    try {
+      URL parsed = new URL(candidate);
+      String protocol = parsed.getProtocol();
+      String authority = parsed.getAuthority();
+      String host = parsed.getHost();
+      int port = parsed.getPort();
+      return ("http".equals(protocol) || "https".equals(protocol))
+          && authority != null
+          && !authority.endsWith(":")
+          && host != null
+          && !host.isEmpty()
+          && (port == -1 || (port >= 1 && port <= 65535));
+    } catch (MalformedURLException e) {
+      return false;
+    }
+  }
+
+  private static final class MetadataBaseUrl {
+    final String url;
+    final boolean valid;
+
+    private MetadataBaseUrl(String url, boolean valid) {
+      this.url = url;
+      this.valid = valid;
+    }
+
+    static MetadataBaseUrl valid(String url) {
+      return new MetadataBaseUrl(url, /* valid= */ true);
+    }
+
+    static MetadataBaseUrl invalid(String url) {
+      return new MetadataBaseUrl(url, /* valid= */ false);
+    }
   }
 }
