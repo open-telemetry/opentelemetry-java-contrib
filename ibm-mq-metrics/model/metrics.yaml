@@ -157,6 +157,34 @@ groups:
         requirement_level: required
       - ref: ibm.mq.channel.start.time
         requirement_level: required
+  - id: ibm.mq.inhibit.get
+    type: metric
+    metric_name: ibm.mq.inhibit.get
+    stability: development
+    brief: "Inhibit status for get operations on the queue. Possible values are MQQA_GET_ALLOWED (0) and MQQA_GET_INHIBITED (1)"
+    instrument: gauge
+    unit: "{status}"
+    attributes:
+      - ref: ibm.mq.queue.manager
+        requirement_level: required
+      - ref: messaging.destination.name
+        requirement_level: required
+      - ref: ibm.mq.queue.type
+        requirement_level: required
+  - id: ibm.mq.inhibit.put
+    type: metric
+    metric_name: ibm.mq.inhibit.put
+    stability: development
+    brief: "Inhibit status for put operations on the queue. Possible values are MQQA_PUT_ALLOWED (0) and MQQA_PUT_INHIBITED (1)"
+    instrument: gauge
+    unit: "{status}"
+    attributes:
+      - ref: ibm.mq.queue.manager
+        requirement_level: required
+      - ref: messaging.destination.name
+        requirement_level: required
+      - ref: ibm.mq.queue.type
+        requirement_level: required
   - id: ibm.mq.open.input.count
     type: metric
     metric_name: ibm.mq.open.input.count

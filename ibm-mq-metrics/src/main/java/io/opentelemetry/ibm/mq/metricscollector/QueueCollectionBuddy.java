@@ -271,6 +271,16 @@ final class QueueCollectionBuddy {
             producer.recordIbmMqCurrentMaxQueueFilesize(MIBY_TO_BYTES.apply(metricVal), attributes);
           }
           break;
+        case CMQC.MQIA_INHIBIT_GET:
+          if (config.isIbmMqInhibitGetEnabled()) {
+            producer.recordIbmMqInhibitGet(metricVal, attributes);
+          }
+          break;
+        case CMQC.MQIA_INHIBIT_PUT:
+          if (config.isIbmMqInhibitPutEnabled()) {
+            producer.recordIbmMqInhibitPut(metricVal, attributes);
+          }
+          break;
         default:
           throw new IllegalArgumentException("Unknown constantValue " + constantValue);
       }
