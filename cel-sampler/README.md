@@ -21,6 +21,9 @@ To use:
 Support is now available for the java agent, see an
 [example here](https://github.com/open-telemetry/opentelemetry-java-examples/tree/main/javaagent).
 
+The sampler is available only through declarative configuration; there are no SDK autoconfiguration
+system properties for it.
+
 ## Overview
 
 The `CelBasedSampler` uses [Common Expression Language (CEL)](https://github.com/google/cel-spec)
@@ -53,6 +56,9 @@ Available variables in CEL expressions:
 * `name` (string): The span name
 * `spanKind` (string): The span kind (e.g., "SERVER", "CLIENT")
 * `attribute` (map): A map of span attributes
+
+Only attributes provided when the span is started are available; attributes set later are not
+evaluated.
 
 ## Example configuration
 
