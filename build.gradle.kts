@@ -1,3 +1,6 @@
+import io.opentelemetry.gradle.ComponentProject
+import io.opentelemetry.gradle.OtelJavaExtension
+import io.opentelemetry.gradle.ValidateComponentMetadata
 import java.time.Duration
 
 plugins {
@@ -42,4 +45,27 @@ if (project.findProperty("skipTests") as String? == "true") {
       enabled = false
     }
   }
+}
+
+val validateComponentMetadata by tasks.registering(ValidateComponentMetadata::class) {
+  description = "Validates component metadata.yaml files, see docs/component-metadata.md"
+  group = "verification"
+  // evaluated lazily, after all projects are configured
+  projects.set(
+    provider {
+      subprojects.map { p ->
+        val maven = p.extensions.findByType<PublishingExtension>()?.publications?.withType<MavenPublication>()?.firstOrNull()
+        ComponentProject(
+          dir = p.projectDir.relativeTo(rootDir).invariantSeparatorsPath,
+          group = maven?.groupId,
+          artifactId = maven?.artifactId,
+          minJavaVersion = p.extensions.findByType<OtelJavaExtension>()?.minJavaVersionSupported?.orNull?.majorVersion?.toInt(),
+        )
+      }
+    },
+  )
+}
+
+tasks.named("check") {
+  dependsOn(validateComponentMetadata)
 }
