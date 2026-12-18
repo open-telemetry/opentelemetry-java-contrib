@@ -20,14 +20,10 @@ class StackTraceAutoConfigTest {
   @Test
   void defaultConfig() {
     DefaultConfigProperties config = DefaultConfigProperties.createFromMap(Collections.emptyMap());
-    assertThat(
-            StackTraceAutoConfig.getMinDuration(
-                StackTraceAutoConfig.createDeclarativeConfig(config)))
-        .isEqualTo(5000000L);
-    Predicate<ReadableSpan> filterPredicate =
-        StackTraceAutoConfig.getFilterPredicate(
-            StackTraceAutoConfig.createDeclarativeConfig(config));
-    assertThat(filterPredicate).isNotNull();
+    StackTraceSpanProcessor processor = StackTraceAutoConfig.create(config);
+    assertThat(processor).isNotNull();
+    assertThat(processor.getMinSpanDurationNanos()).isEqualTo(5000000L);
+    assertThat(processor.getFilterPredicate()).isNotNull();
   }
 
   @Test
@@ -35,10 +31,9 @@ class StackTraceAutoConfigTest {
     Map<String, String> configMap = new HashMap<>();
     configMap.put("otel.java.experimental.span-stacktrace.min.duration", "42ms");
     DefaultConfigProperties config = DefaultConfigProperties.createFromMap(configMap);
-    assertThat(
-            StackTraceAutoConfig.getMinDuration(
-                StackTraceAutoConfig.createDeclarativeConfig(config)))
-        .isEqualTo(42000000L);
+    StackTraceSpanProcessor processor = StackTraceAutoConfig.create(config);
+    assertThat(processor).isNotNull();
+    assertThat(processor.getMinSpanDurationNanos()).isEqualTo(42000000L);
   }
 
   @Test
@@ -46,10 +41,8 @@ class StackTraceAutoConfigTest {
     Map<String, String> configMap = new HashMap<>();
     configMap.put("otel.java.experimental.span-stacktrace.min.duration", "-1");
     DefaultConfigProperties config = DefaultConfigProperties.createFromMap(configMap);
-    assertThat(
-            StackTraceAutoConfig.getMinDuration(
-                StackTraceAutoConfig.createDeclarativeConfig(config)))
-        .isNegative();
+    StackTraceSpanProcessor processor = StackTraceAutoConfig.create(config);
+    assertThat(processor).isNull();
   }
 
   @Test
@@ -57,9 +50,9 @@ class StackTraceAutoConfigTest {
     Map<String, String> configMap = new HashMap<>();
     configMap.put("otel.java.experimental.span-stacktrace.filter", MyFilter.class.getName());
     DefaultConfigProperties config = DefaultConfigProperties.createFromMap(configMap);
-    Predicate<ReadableSpan> filterPredicate =
-        StackTraceAutoConfig.getFilterPredicate(
-            StackTraceAutoConfig.createDeclarativeConfig(config));
+    StackTraceSpanProcessor processor = StackTraceAutoConfig.create(config);
+    assertThat(processor).isNotNull();
+    Predicate<ReadableSpan> filterPredicate = processor.getFilterPredicate();
     assertThat(filterPredicate).isInstanceOf(MyFilter.class);
 
     // default does not filter, so any negative value means we use the test filter
@@ -92,9 +85,9 @@ class StackTraceAutoConfigTest {
     Map<String, String> configMap = new HashMap<>();
     configMap.put("otel.java.experimental.span-stacktrace.filter", filterName);
     DefaultConfigProperties config = DefaultConfigProperties.createFromMap(configMap);
-    Predicate<ReadableSpan> filterPredicate =
-        StackTraceAutoConfig.getFilterPredicate(
-            StackTraceAutoConfig.createDeclarativeConfig(config));
+    StackTraceSpanProcessor processor = StackTraceAutoConfig.create(config);
+    assertThat(processor).isNotNull();
+    Predicate<ReadableSpan> filterPredicate = processor.getFilterPredicate();
     assertThat(filterPredicate).isNotNull();
     assertThat(filterPredicate.test(null)).isTrue();
   }

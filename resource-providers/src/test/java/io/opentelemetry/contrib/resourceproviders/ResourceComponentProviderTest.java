@@ -8,7 +8,7 @@ package io.opentelemetry.contrib.resourceproviders;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.opentelemetry.common.ComponentLoader;
-import io.opentelemetry.sdk.autoconfigure.spi.internal.ComponentProvider;
+import io.opentelemetry.sdk.autoconfigure.spi.declarativeconfig.ComponentProvider;
 import org.junit.jupiter.api.Test;
 
 class ResourceComponentProviderTest {

@@ -9,9 +9,7 @@ import static java.util.logging.Level.FINE;
 import static java.util.logging.Level.SEVERE;
 
 import com.google.auto.service.AutoService;
-import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;
-import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigBridge;
-import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigDurationUtil;
+import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizer;
 import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider;
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
@@ -35,29 +33,40 @@ public class StackTraceAutoConfig implements AutoConfigurationCustomizerProvider
   @Override
   public void customize(AutoConfigurationCustomizer config) {
     config.addTracerProviderCustomizer((providerBuilder, properties) -> {
-      DeclarativeConfigProperties declarativeConfig = createDeclarativeConfig(properties);
-      if (getMinDuration(declarativeConfig) >= 0) {
-        providerBuilder.addSpanProcessor(create(declarativeConfig));
+      StackTraceSpanProcessor processor = create(properties);
+      if (processor != null) {
+        providerBuilder.addSpanProcessor(processor);
       }
       return providerBuilder;
     });
   }
 
-  static StackTraceSpanProcessor create(DeclarativeConfigProperties properties) {
-    return new StackTraceSpanProcessor(getMinDuration(properties), getFilterPredicate(properties));
-  }
-
-  static DeclarativeConfigProperties createDeclarativeConfig(ConfigProperties properties) {
-    return DeclarativeConfigBridge.createComponentProperties(
-        properties, "otel.java.experimental.span-stacktrace.");
-  }
-
-  // package-private for testing
-  static long getMinDuration(DeclarativeConfigProperties properties) {
-    Duration minDuration = DeclarativeConfigDurationUtil.getDuration(properties, "min_duration");
-    if (minDuration == null) {
-      minDuration = CONFIG_MIN_DURATION_DEFAULT;
+  // visible for testing
+  @Nullable
+  static StackTraceSpanProcessor create(ConfigProperties properties) {
+    String prefix = "otel.java.experimental.span-stacktrace.";
+    Duration minDuration =
+        properties.getDuration(prefix + "min-duration", CONFIG_MIN_DURATION_DEFAULT);
+    if (minDuration.isNegative()) {
+      return null;
     }
+    String filterClass = properties.getString(prefix + "filter");
+
+    return create(minDuration, filterClass);
+  }
+
+  // visible for testing
+  static StackTraceSpanProcessor create(DeclarativeConfigProperties properties) {
+    Duration minDuration =
+        Duration.ofMillis(
+            properties.getLong("min_duration", CONFIG_MIN_DURATION_DEFAULT.toMillis()));
+    String filterClass = properties.getString("filter");
+
+    return create(minDuration, filterClass);
+  }
+
+  private static StackTraceSpanProcessor create(
+      Duration minDuration, @Nullable String filterClass) {
     long minDurationNanos = minDuration.toNanos();
     if (minDurationNanos < 0) {
       log.fine("Stack traces capture is disabled");
@@ -67,11 +76,7 @@ public class StackTraceAutoConfig implements AutoConfigurationCustomizerProvider
           "Stack traces will be added to spans with a minimum duration of {0} nanos",
           minDurationNanos);
     }
-    return minDurationNanos;
-  }
-
-  static Predicate<ReadableSpan> getFilterPredicate(DeclarativeConfigProperties properties) {
-    return getFilterPredicate(properties.getString("filter"));
+    return new StackTraceSpanProcessor(minDurationNanos, getFilterPredicate(filterClass));
   }
 
   private static Predicate<ReadableSpan> getFilterPredicate(@Nullable String filterClass) {

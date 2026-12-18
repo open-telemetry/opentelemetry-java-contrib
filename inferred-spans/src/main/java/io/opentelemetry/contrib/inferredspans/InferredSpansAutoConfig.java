@@ -8,7 +8,7 @@ package io.opentelemetry.contrib.inferredspans;
 import static io.opentelemetry.contrib.inferredspans.InferredSpansConfig.ENABLED_OPTION;
 
 import com.google.auto.service.AutoService;
-import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;
+import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizer;
 import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider;
 import java.util.logging.Logger;
