@@ -6,17 +6,24 @@
 package io.opentelemetry.contrib.aws.resource;
 
 import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;
+import static io.opentelemetry.semconv.K8sAttributes.K8S_CLUSTER_NAME;
+import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_INSTANCE_ID;
+import static io.opentelemetry.semconv.incubating.AwsIncubatingAttributes.AWS_ECS_TASK_ARN;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_ACCOUNT_ID;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_AVAILABILITY_ZONE;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PLATFORM;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.semconv.incubating.CloudIncubatingAttributes.CLOUD_REGION;
+import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_NAME;
 import static io.opentelemetry.semconv.incubating.HostIncubatingAttributes.HOST_ID;
 import static io.opentelemetry.semconv.incubating.HostIncubatingAttributes.HOST_IMAGE_ID;
 import static io.opentelemetry.semconv.incubating.HostIncubatingAttributes.HOST_NAME;
 import static io.opentelemetry.semconv.incubating.HostIncubatingAttributes.HOST_TYPE;
+import static java.util.Collections.emptyMap;
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.entry;
 
+import com.google.common.collect.ImmutableMap;
 import com.linecorp.armeria.common.AggregatedHttpRequest;
 import com.linecorp.armeria.common.HttpResponse;
 import com.linecorp.armeria.common.HttpStatus;
@@ -24,10 +31,14 @@ import com.linecorp.armeria.common.MediaType;
 import com.linecorp.armeria.testing.junit5.server.mock.MockWebServerExtension;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.common.ComponentLoader;
+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.Ordered;
 import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DefaultConfigProperties;
 import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.semconv.SchemaUrls;
+import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -53,6 +64,39 @@ class Ec2ResourceTest {
           + "    \"ramdiskId\" : null,\n"
           + "    \"region\" : \"us-west-2\"\n"
           + "}";
+
+  private static final ConfigProperties CONFIG = DefaultConfigProperties.createFromMap(emptyMap());
+
+  private static final Resource LAMBDA =
+      Resource.create(
+          Attributes.of(
+              CLOUD_PROVIDER, "aws", CLOUD_PLATFORM, "aws_lambda", FAAS_NAME, "my-function"));
+  private static final Resource EC2 =
+      Resource.create(
+          Attributes.of(
+              CLOUD_PROVIDER, "aws", CLOUD_PLATFORM, "aws_ec2", HOST_ID, "i-1234567890abcdef0"));
+  private static final Resource BEANSTALK =
+      Resource.create(
+          Attributes.of(
+              CLOUD_PROVIDER,
+              "aws",
+              CLOUD_PLATFORM,
+              "aws_elastic_beanstalk",
+              SERVICE_INSTANCE_ID,
+              "4"));
+  private static final Resource ECS =
+      Resource.create(
+          Attributes.of(
+              CLOUD_PROVIDER,
+              "aws",
+              CLOUD_PLATFORM,
+              "aws_ecs",
+              AWS_ECS_TASK_ARN,
+              "arn:aws:ecs:us-west-2:123456789012:task/my-cluster/1234"));
+  private static final Resource EKS =
+      Resource.create(
+          Attributes.of(
+              CLOUD_PROVIDER, "aws", CLOUD_PLATFORM, "aws_eks", K8S_CLUSTER_NAME, "my-cluster"));
 
   @RegisterExtension
   public static final MockWebServerExtension server = new MockWebServerExtension();
@@ -150,13 +194,118 @@ class Ec2ResourceTest {
   }
 
   @Test
-  void orderedAfterOtherProviders() {
-    assertThat(
-            Ordered.loadOrderedList(
-                ComponentLoader.forClassLoader(Ec2ResourceTest.class.getClassLoader()),
-                ResourceProvider.class))
-        .filteredOn(CloudResourceProvider.class::isInstance)
-        .last()
-        .isInstanceOf(Ec2ResourceProvider.class);
+  void orderedBetweenLambdaAndOtherProviders() {
+    assertThat(awsProviders())
+        .map(Object::getClass)
+        .startsWith(LambdaResourceProvider.class, Ec2ResourceProvider.class)
+        .containsExactlyInAnyOrder(
+            LambdaResourceProvider.class,
+            Ec2ResourceProvider.class,
+            BeanstalkResourceProvider.class,
+            EcsResourceProvider.class,
+            EksResourceProvider.class);
+  }
+
+  @Test
+  void skippedOnLambda() {
+    Resource resource =
+        applyProviders(
+            ImmutableMap.of(
+                LambdaResourceProvider.class, LAMBDA,
+                Ec2ResourceProvider.class, EC2,
+                BeanstalkResourceProvider.class, BEANSTALK,
+                EcsResourceProvider.class, ECS,
+                EksResourceProvider.class, EKS));
+
+    assertThat(resource.getAttributes()).isEqualTo(LAMBDA.getAttributes());
+  }
+
+  @Test
+  void ecsOnEc2() {
+    Resource resource =
+        applyProviders(
+            ImmutableMap.of(Ec2ResourceProvider.class, EC2, EcsResourceProvider.class, ECS));
+
+    assertThat(resource.getAttributes())
+        .containsOnly(
+            entry(CLOUD_PROVIDER, "aws"),
+            entry(CLOUD_PLATFORM, "aws_ecs"),
+            entry(AWS_ECS_TASK_ARN, "arn:aws:ecs:us-west-2:123456789012:task/my-cluster/1234"),
+            entry(HOST_ID, "i-1234567890abcdef0"));
+  }
+
+  @Test
+  void ecsOnFargate() {
+    Resource resource = applyProviders(ImmutableMap.of(EcsResourceProvider.class, ECS));
+
+    assertThat(resource.getAttributes()).isEqualTo(ECS.getAttributes());
+  }
+
+  @Test
+  void eksOnEc2() {
+    Resource resource =
+        applyProviders(
+            ImmutableMap.of(Ec2ResourceProvider.class, EC2, EksResourceProvider.class, EKS));
+
+    assertThat(resource.getAttributes())
+        .containsOnly(
+            entry(CLOUD_PROVIDER, "aws"),
+            entry(CLOUD_PLATFORM, "aws_eks"),
+            entry(K8S_CLUSTER_NAME, "my-cluster"),
+            entry(HOST_ID, "i-1234567890abcdef0"));
+  }
+
+  @Test
+  void beanstalkOnEc2() {
+    Resource resource =
+        applyProviders(
+            ImmutableMap.of(
+                Ec2ResourceProvider.class, EC2, BeanstalkResourceProvider.class, BEANSTALK));
+
+    assertThat(resource.getAttributes())
+        .containsOnly(
+            entry(CLOUD_PROVIDER, "aws"),
+            entry(CLOUD_PLATFORM, "aws_elastic_beanstalk"),
+            entry(SERVICE_INSTANCE_ID, "4"),
+            entry(HOST_ID, "i-1234567890abcdef0"));
+  }
+
+  @Test
+  void firstPlatformWins() {
+    Resource resource =
+        applyProviders(
+            ImmutableMap.of(
+                Ec2ResourceProvider.class, EC2,
+                BeanstalkResourceProvider.class, BEANSTALK,
+                EcsResourceProvider.class, ECS,
+                EksResourceProvider.class, EKS));
+
+    assertThat(resource.getAttributes())
+        .containsOnly(
+            entry(CLOUD_PROVIDER, "aws"),
+            entry(CLOUD_PLATFORM, "aws_elastic_beanstalk"),
+            entry(SERVICE_INSTANCE_ID, "4"),
+            entry(HOST_ID, "i-1234567890abcdef0"));
+  }
+
+  private static List<CloudResourceProvider> awsProviders() {
+    return Ordered.loadOrderedList(
+            ComponentLoader.forClassLoader(Ec2ResourceTest.class.getClassLoader()),
+            ResourceProvider.class)
+        .stream()
+        .filter(CloudResourceProvider.class::isInstance)
+        .map(CloudResourceProvider.class::cast)
+        .collect(toList());
+  }
+
+  // Applies the AWS providers the way the SDK does, each one returning its resource from detected.
+  private static Resource applyProviders(Map<?, Resource> detected) {
+    Resource result = Resource.empty();
+    for (CloudResourceProvider provider : awsProviders()) {
+      if (provider.shouldApply(CONFIG, result)) {
+        result = result.merge(detected.getOrDefault(provider.getClass(), Resource.empty()));
+      }
+    }
+    return result;
   }
 }

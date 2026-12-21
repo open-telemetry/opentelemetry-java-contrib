@@ -13,8 +13,7 @@ import io.opentelemetry.sdk.resources.Resource;
 public final class Ec2ResourceProvider extends CloudResourceProvider {
   @Override
   public int order() {
-    // run after the other AWS providers: Beanstalk, ECS and EKS can also run on EC2, and only the
-    // first provider that sets cloud.provider is applied
+    // Run after HostResourceProvider and before the Beanstalk, ECS and EKS providers.
     return 100;
   }
 

@@ -36,11 +36,16 @@ public class AwsResourceDetector implements ComponentProvider {
   @Override
   public Resource create(DeclarativeConfigProperties config) {
     ResourceBuilder builder = Resource.builder();
-    builder.putAll(BeanstalkResource.get());
-    builder.putAll(Ec2Resource.get());
-    builder.putAll(EcsResource.get());
-    builder.putAll(EksResource.get());
-    builder.putAll(LambdaResource.get());
+    // Check Lambda before querying the EC2 metadata service.
+    Resource lambda = LambdaResource.get();
+    builder.putAll(lambda);
+    if (lambda.getAttributes().isEmpty()) {
+      // Apply generic EC2 attributes first so Beanstalk, ECS and EKS attributes can override them.
+      builder.putAll(Ec2Resource.get());
+      builder.putAll(BeanstalkResource.get());
+      builder.putAll(EcsResource.get());
+      builder.putAll(EksResource.get());
+    }
     return builder.build();
   }
 }
