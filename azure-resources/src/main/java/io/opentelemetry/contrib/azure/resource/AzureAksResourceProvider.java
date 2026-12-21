@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 /** Resource provider for Azure Kubernetes Service (AKS). */
 public final class AzureAksResourceProvider implements ConditionalResourceProvider {
@@ -31,6 +32,7 @@ public final class AzureAksResourceProvider implements ConditionalResourceProvid
   }
 
   // visible for testing
+  @Nullable
   static String parseClusterName(String resourceGroup) {
     // Code inspired by
     // https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/internal/hostmetadata/internal/azure/provider.go#L36
