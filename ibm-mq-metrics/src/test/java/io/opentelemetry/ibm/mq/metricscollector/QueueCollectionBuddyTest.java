@@ -87,6 +87,9 @@ class QueueCollectionBuddyTest {
                         "ibm.mq.queue.depth", 1L))));
 
     for (MetricData metric : producer.produce(Resource.empty())) {
+      if (metric.getName().equals("ibm.mq.oldest.msg.age")) {
+        assertThat(metric.getUnit()).isEqualTo("s");
+      }
       for (LongPointData d : metric.getLongGaugeData().getPoints()) {
         String queueName = d.getAttributes().get(MESSAGING_DESTINATION_NAME);
         Long expectedValue = expectedValues.get(queueName).remove(metric.getName());
@@ -116,14 +119,18 @@ class QueueCollectionBuddyTest {
                         "ibm.mq.queue.depth", 2L,
                         "ibm.mq.max.queue.depth", 5000L,
                         "ibm.mq.open.input.count", 2L,
-                        "ibm.mq.open.output.count", 2L)),
+                        "ibm.mq.open.output.count", 2L,
+                        "ibm.mq.inhibit.get", (long) CMQC.MQQA_GET_INHIBITED,
+                        "ibm.mq.inhibit.put", (long) CMQC.MQQA_PUT_ALLOWED)),
                 "DEV.QUEUE.1",
                 new HashMap<>(
                     ImmutableMap.of(
                         "ibm.mq.queue.depth", 3L,
                         "ibm.mq.max.queue.depth", 5000L,
                         "ibm.mq.open.input.count", 3L,
-                        "ibm.mq.open.output.count", 3L))));
+                        "ibm.mq.open.output.count", 3L,
+                        "ibm.mq.inhibit.get", (long) CMQC.MQQA_GET_ALLOWED,
+                        "ibm.mq.inhibit.put", (long) CMQC.MQQA_PUT_INHIBITED))));
 
     for (MetricData metric : producer.produce(Resource.empty())) {
       for (LongPointData d : metric.getLongGaugeData().getPoints()) {
@@ -248,7 +255,7 @@ class QueueCollectionBuddyTest {
     PCFMessage request = new PCFMessage(CMQCFC.MQCMD_INQUIRE_Q);
     request.addParameter(CMQC.MQCA_Q_NAME, "*");
     request.addParameter(CMQC.MQIA_Q_TYPE, CMQC.MQQT_ALL);
-    request.addParameter(CMQCFC.MQIACF_Q_ATTRS, new int[] {2016, 15, 3, 17, 18});
+    request.addParameter(CMQCFC.MQIACF_Q_ATTRS, InquireQCmdCollector.ATTRIBUTES);
     return request;
   }
 
@@ -298,6 +305,8 @@ class QueueCollectionBuddyTest {
     response2.addParameter(CMQC.MQIA_OPEN_INPUT_COUNT, 2);
     response2.addParameter(CMQC.MQIA_MAX_Q_DEPTH, 5000);
     response2.addParameter(CMQC.MQIA_OPEN_OUTPUT_COUNT, 2);
+    response2.addParameter(CMQC.MQIA_INHIBIT_GET, CMQC.MQQA_GET_INHIBITED);
+    response2.addParameter(CMQC.MQIA_INHIBIT_PUT, CMQC.MQQA_PUT_ALLOWED);
     response2.addParameter(CMQC.MQIA_USAGE, CMQC.MQUS_TRANSMISSION);
 
     PCFMessage response3 = new PCFMessage(2, CMQCFC.MQCMD_INQUIRE_Q, 3, false);
@@ -307,6 +316,8 @@ class QueueCollectionBuddyTest {
     response3.addParameter(CMQC.MQIA_OPEN_INPUT_COUNT, 3);
     response3.addParameter(CMQC.MQIA_MAX_Q_DEPTH, 5000);
     response3.addParameter(CMQC.MQIA_OPEN_OUTPUT_COUNT, 3);
+    response3.addParameter(CMQC.MQIA_INHIBIT_GET, CMQC.MQQA_GET_ALLOWED);
+    response3.addParameter(CMQC.MQIA_INHIBIT_PUT, CMQC.MQQA_PUT_INHIBITED);
     response3.addParameter(CMQC.MQIA_USAGE, CMQC.MQUS_TRANSMISSION);
 
     return new PCFMessage[] {response1, response2, response3};

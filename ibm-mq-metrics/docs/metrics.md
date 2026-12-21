@@ -170,6 +170,44 @@
 
 
 
+## Metric `ibm.mq.inhibit.get`
+
+| Name     | Instrument Type | Unit (UCUM) | Description    | Stability |
+| -------- | --------------- | ----------- | -------------- | --------- |
+| `ibm.mq.inhibit.get` | Gauge | `{status}` | Inhibit status for get operations on the queue. Possible values are MQQA_GET_ALLOWED (0) and MQQA_GET_INHIBITED (1) | ![Development](https://img.shields.io/badge/-development-blue) |
+
+
+### `ibm.mq.inhibit.get` Attributes
+
+| Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
+|---|---|---|---|---|---|
+| `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [1] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+
+**[1] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+
+
+
+## Metric `ibm.mq.inhibit.put`
+
+| Name     | Instrument Type | Unit (UCUM) | Description    | Stability |
+| -------- | --------------- | ----------- | -------------- | --------- |
+| `ibm.mq.inhibit.put` | Gauge | `{status}` | Inhibit status for put operations on the queue. Possible values are MQQA_PUT_ALLOWED (0) and MQQA_PUT_INHIBITED (1) | ![Development](https://img.shields.io/badge/-development-blue) |
+
+
+### `ibm.mq.inhibit.put` Attributes
+
+| Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
+|---|---|---|---|---|---|
+| `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [2] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+
+**[2] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+
+
+
 ## Metric `ibm.mq.open.input.count`
 
 | Name     | Instrument Type | Unit (UCUM) | Description    | Stability |
@@ -183,9 +221,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [1] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [3] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[1] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[3] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -202,9 +240,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [2] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [4] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[2] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[4] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -221,9 +259,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [3] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [5] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[3] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[5] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -240,9 +278,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [4] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [6] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[4] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[6] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -258,9 +296,9 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [5] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [7] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[5] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[7] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -276,9 +314,9 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [6] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [8] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[6] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[8] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -294,9 +332,9 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [7] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [9] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[7] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[9] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -313,9 +351,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [8] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [10] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[8] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[10] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -332,9 +370,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [9] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [11] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[9] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[11] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -351,9 +389,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [10] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [12] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[10] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[12] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -370,9 +408,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [11] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [13] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[11] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[13] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -389,9 +427,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [12] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [14] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[12] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[14] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -408,9 +446,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [13] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [15] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[13] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[15] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -427,9 +465,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [14] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [16] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[14] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[16] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -446,9 +484,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [15] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [17] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[15] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[17] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -465,9 +503,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [16] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [18] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[16] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[18] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -484,9 +522,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [17] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [19] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[17] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[19] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -548,9 +586,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [18] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [20] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[18] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[20] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -567,9 +605,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [19] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [21] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[19] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[21] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -586,9 +624,9 @@
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.mq.queue.type` | string | The queue type | `local-normal` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [20] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [22] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[20] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[22] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -760,9 +798,9 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [21] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [23] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[21] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[23] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -778,9 +816,9 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `messaging.destination.name` | string | The system-specific name of the messaging operation. [22] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `messaging.destination.name` | string | The message destination name. [24] | `dev/` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[22] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
+**[24] `messaging.destination.name`:** This is duplicated from otel semantic-conventions.
 
 
 
@@ -812,12 +850,12 @@
 | Attribute  | Type | Description  | Examples  | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Stability |
 |---|---|---|---|---|---|
 | `ibm.mq.queue.manager` | string | The name of the IBM queue manager | `MQ1` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `service.name` | string | Logical name of the service. [23] | `Wordle`; `JMSService` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
-| `user.name` | string | Short name or login/username of the user. [24] | `foo`; `root` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `service.name` | string | Logical name of the service. [25] | `Wordle`; `JMSService` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
+| `user.name` | string | Short name or login/username of the user. [26] | `foo`; `root` | `Required` | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[23] `service.name`:** This is duplicated from otel semantic-conventions.
+**[25] `service.name`:** This is duplicated from otel semantic-conventions.
 
-**[24] `user.name`:** This is duplicated from otel semantic-conventions.
+**[26] `user.name`:** This is duplicated from otel semantic-conventions.
 
 
 

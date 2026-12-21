@@ -188,6 +188,36 @@ public final class MetricProducer implements io.opentelemetry.sdk.metrics.export
                         this.currentEpochNanos, Clock.getDefault().now(), attributes, value)))));
   }
 
+  public void recordIbmMqInhibitGet(long value, Attributes attributes) {
+    metricData.add(
+        createMetricData(
+            this.resource,
+            this.instrumentationScopeInfo,
+            "ibm.mq.inhibit.get",
+            "Inhibit status for get operations on the queue. Possible values are MQQA_GET_ALLOWED (0) and MQQA_GET_INHIBITED (1)",
+            "{status}",
+            MetricDataType.LONG_GAUGE,
+            GaugeData.createLongGaugeData(
+                Collections.singletonList(
+                    LongPointData.create(
+                        this.currentEpochNanos, Clock.getDefault().now(), attributes, value)))));
+  }
+
+  public void recordIbmMqInhibitPut(long value, Attributes attributes) {
+    metricData.add(
+        createMetricData(
+            this.resource,
+            this.instrumentationScopeInfo,
+            "ibm.mq.inhibit.put",
+            "Inhibit status for put operations on the queue. Possible values are MQQA_PUT_ALLOWED (0) and MQQA_PUT_INHIBITED (1)",
+            "{status}",
+            MetricDataType.LONG_GAUGE,
+            GaugeData.createLongGaugeData(
+                Collections.singletonList(
+                    LongPointData.create(
+                        this.currentEpochNanos, Clock.getDefault().now(), attributes, value)))));
+  }
+
   public void recordIbmMqOpenInputCount(long value, Attributes attributes) {
     metricData.add(
         createMetricData(
@@ -375,7 +405,7 @@ public final class MetricProducer implements io.opentelemetry.sdk.metrics.export
             this.instrumentationScopeInfo,
             "ibm.mq.oldest.msg.age",
             "Queue message oldest age",
-            "us",
+            "s",
             MetricDataType.LONG_GAUGE,
             GaugeData.createLongGaugeData(
                 Collections.singletonList(

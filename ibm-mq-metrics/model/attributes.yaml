@@ -12,7 +12,7 @@ groups:
       - id: messaging.destination.name
         type: string
         brief: >
-          The system-specific name of the messaging operation.
+          The message destination name.
         note: This is duplicated from otel semantic-conventions.
         stability: development
         examples: [ "dev/" ]

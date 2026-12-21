@@ -28,7 +28,9 @@ final class InquireQCmdCollector implements Consumer<MetricsCollectorContext> {
         CMQC.MQIA_OPEN_INPUT_COUNT,
         CMQC.MQIA_OPEN_OUTPUT_COUNT,
         CMQC.MQIA_Q_SERVICE_INTERVAL,
-        CMQC.MQIA_Q_SERVICE_INTERVAL_EVENT
+        CMQC.MQIA_Q_SERVICE_INTERVAL_EVENT,
+        CMQC.MQIA_INHIBIT_GET,
+        CMQC.MQIA_INHIBIT_PUT
       };
 
   static final String COMMAND = "MQCMD_INQUIRE_Q";

@@ -129,6 +129,10 @@ metrics:
     enabled: true
   "ibm.mq.message.count":  # Message count
     enabled: true
+  "ibm.mq.inhibit.get":  # Inhibit status for get operations on the queue. Possible values are MQQA_GET_ALLOWED (0) and MQQA_GET_INHIBITED (1)
+    enabled: true
+  "ibm.mq.inhibit.put":  # Inhibit status for put operations on the queue. Possible values are MQQA_PUT_ALLOWED (0) and MQQA_PUT_INHIBITED (1)
+    enabled: true
   "ibm.mq.open.input.count":  # Count of applications sending messages to the queue
     enabled: true
   "ibm.mq.open.output.count":  # Count of applications consuming messages from the queue
