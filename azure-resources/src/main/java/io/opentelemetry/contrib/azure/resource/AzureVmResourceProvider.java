@@ -110,7 +110,7 @@ public final class AzureVmResourceProvider implements ConditionalResourceProvide
       JsonParser parser, AttributesBuilder builder, Map<String, Entry> computeMapping)
       throws IOException {
     if (!parser.isExpectedStartObjectToken()) {
-      logger.log(Level.FINE, "Couldn't parse ECS metadata, invalid JSON");
+      logger.log(Level.FINE, "Couldn't parse VM metadata, invalid JSON");
       return;
     }
 
