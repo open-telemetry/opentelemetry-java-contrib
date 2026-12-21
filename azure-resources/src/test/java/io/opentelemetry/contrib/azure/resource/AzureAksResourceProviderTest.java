@@ -59,5 +59,38 @@ class AzureAksResourceProviderTest extends MetadataBasedResourceProviderTest {
         AzureAksResourceProvider.parseClusterName(
             "mc_macikgo-test-may-23_macikgo-test-may-23_eastus");
     assertThat(clusterName).isEqualTo("macikgo-test-may-23");
+    assertThat(AzureAksResourceProvider.parseClusterName("ordinary-resource-group")).isNull();
+    assertThat(AzureAksResourceProvider.parseClusterName("MC_group__eastus")).isNull();
+  }
+
+  @Test
+  void selfManagedKubernetesOnAzure() {
+    AzureAksResourceProvider provider =
+        new AzureAksResourceProvider(
+            () -> Optional.of("{\"compute\":{\"resourceGroupName\":\"my-group\"}}"),
+            Collections.singletonMap(
+                AzureAksResourceProvider.KUBERNETES_SERVICE_HOST, "localhost"));
+    OpenTelemetryAssertions.assertThat(provider.createResource(null).getAttributes()).isEmpty();
+  }
+
+  @Override
+  @Test
+  void responseEmpty() {
+    assertNoAksMetadata("");
+  }
+
+  @Override
+  @Test
+  void responseEmptyJson() {
+    assertNoAksMetadata("{}");
+  }
+
+  private static void assertNoAksMetadata(String body) {
+    AzureAksResourceProvider provider =
+        new AzureAksResourceProvider(
+            () -> Optional.of(body),
+            Collections.singletonMap(
+                AzureAksResourceProvider.KUBERNETES_SERVICE_HOST, "localhost"));
+    OpenTelemetryAssertions.assertThat(provider.createResource(null).getAttributes()).isEmpty();
   }
 }

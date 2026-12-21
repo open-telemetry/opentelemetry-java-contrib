@@ -12,6 +12,7 @@ import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.Cloud
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudProviderIncubatingValues.AZURE;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.K8S_CLUSTER_NAME;
 
+import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
 import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
@@ -26,10 +27,7 @@ public final class AzureAksResourceProvider implements ConditionalResourceProvid
   private static final Map<String, AzureVmResourceProvider.Entry> COMPUTE_MAPPING = new HashMap<>();
 
   static {
-    COMPUTE_MAPPING.put(
-        "resourceGroupName",
-        new AzureVmResourceProvider.Entry(
-            K8S_CLUSTER_NAME, AzureAksResourceProvider::parseClusterName));
+    COMPUTE_MAPPING.put("resourceGroupName", new AzureVmResourceProvider.Entry(K8S_CLUSTER_NAME));
   }
 
   // visible for testing
@@ -37,10 +35,14 @@ public final class AzureAksResourceProvider implements ConditionalResourceProvid
     // Code inspired by
     // https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/internal/hostmetadata/internal/azure/provider.go#L36
     String[] splitAll = resourceGroup.split("_");
-    if (splitAll.length == 4 && splitAll[0].equalsIgnoreCase("mc")) {
+    if (splitAll.length == 4
+        && splitAll[0].equalsIgnoreCase("mc")
+        && !splitAll[1].isEmpty()
+        && !splitAll[2].isEmpty()
+        && !splitAll[3].isEmpty()) {
       return splitAll[splitAll.length - 2];
     }
-    return resourceGroup;
+    return null;
   }
 
   // Environment variable that is set when running on Kubernetes
@@ -79,9 +81,21 @@ public final class AzureAksResourceProvider implements ConditionalResourceProvid
     if (environment.get(KUBERNETES_SERVICE_HOST) == null) {
       return Resource.empty();
     }
-    return client
-        .get()
-        .map(body -> AzureVmResourceProvider.parseMetadata(body, COMPUTE_MAPPING, AZURE_AKS))
-        .orElse(Resource.empty());
+    return client.get().map(AzureAksResourceProvider::parseAksMetadata).orElse(Resource.empty());
+  }
+
+  private static Resource parseAksMetadata(String body) {
+    Resource metadata = AzureVmResourceProvider.parseMetadata(body, COMPUTE_MAPPING, AZURE_AKS);
+    String resourceGroup = metadata.getAttribute(K8S_CLUSTER_NAME);
+    String clusterName = resourceGroup == null ? null : parseClusterName(resourceGroup);
+    if (clusterName == null) {
+      return Resource.empty();
+    }
+    return Resource.create(
+        Attributes.builder()
+            .put(CLOUD_PROVIDER, AZURE)
+            .put(CLOUD_PLATFORM, AZURE_AKS)
+            .put(K8S_CLUSTER_NAME, clusterName)
+            .build());
   }
 }
