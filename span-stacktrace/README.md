@@ -19,7 +19,6 @@ When using the OpenTelemetry Java agent, load the artifact as an extension via
 When using the SDK directly, the following dependencies must also be added to the application
 runtime classpath:
 
-* `io.opentelemetry.instrumentation:opentelemetry-declarative-config-bridge`
 * `io.opentelemetry.semconv:opentelemetry-semconv`
 
 `otel.java.experimental.span-stacktrace.min.duration`
