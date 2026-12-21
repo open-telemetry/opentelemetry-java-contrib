@@ -18,7 +18,6 @@ import java.util.function.Predicate;
 public class StackTraceSpanProcessor implements ExtendedSpanProcessor {
 
   private final long minSpanDurationNanos;
-
   private final Predicate<ReadableSpan> filterPredicate;
 
   /**
@@ -105,6 +104,16 @@ public class StackTraceSpanProcessor implements ExtendedSpanProcessor {
       nextNewLine = stackTrace.length() - 1;
     }
     return stackTrace.substring(nextNewLine + 1);
+  }
+
+  // visible for testing
+  long getMinSpanDurationNanos() {
+    return minSpanDurationNanos;
+  }
+
+  // visible for testing
+  Predicate<ReadableSpan> getFilterPredicate() {
+    return filterPredicate;
   }
 
   @Override
