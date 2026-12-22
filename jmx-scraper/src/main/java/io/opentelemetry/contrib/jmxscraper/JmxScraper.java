@@ -52,6 +52,7 @@ public final class JmxScraper {
 
   private static final String CONFIG_ARG = "-config";
   private static final String TEST_ARG = "-test";
+  private static final String LIST_TARGET_SYSTEMS_ARG = "-list-target-systems";
 
   private final JmxConnectorBuilder client;
 
@@ -70,6 +71,13 @@ public final class JmxScraper {
 
     List<String> effectiveArgs = new ArrayList<>(asList(args));
     boolean testMode = effectiveArgs.remove(TEST_ARG);
+    boolean listTargetSystems = effectiveArgs.remove(LIST_TARGET_SYSTEMS_ARG);
+
+    if (listTargetSystems) {
+      dumpTargetSystems();
+
+      System.exit(0);
+    }
 
     try {
       Properties argsConfig = argsToConfig(effectiveArgs);
@@ -128,6 +136,13 @@ public final class JmxScraper {
     } catch (RuntimeException e) {
       logger.log(SEVERE, e.getMessage(), e);
       System.exit(3);
+    }
+  }
+
+  @SuppressWarnings("SystemOut")
+  static void dumpTargetSystems() {
+    for (String system : JmxScraperConfig.getAvailableTargetSystems()) {
+      System.out.println(system);
     }
   }
 

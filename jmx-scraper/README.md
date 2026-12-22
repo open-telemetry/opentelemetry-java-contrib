@@ -147,6 +147,11 @@ and exit.
 * Connection OK: `JMX connection test OK` message is written to standard output and exit status = `0`
 * Connection ERROR: `JMX connection test ERROR` message is written to standard output and exit status = `1`
 
+### List target systems
+
+The list of available built-in target systems can be printed by adding the `-list-target-systems` argument.
+When doing so, the JMX Scraper will print all available target systems, one per line, and exit.
+
 ## Extra libraries in classpath
 
 By default, only the RMI JMX connector is provided by the JVM, so it might be required to add extra
