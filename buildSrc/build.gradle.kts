@@ -22,9 +22,9 @@ dependencies {
   implementation("com.gradle.develocity:com.gradle.develocity.gradle.plugin:4.6.1")
   implementation("me.champeau.gradle.japicmp:me.champeau.gradle.japicmp.gradle.plugin:0.4.6")
   implementation("com.google.auto.value:auto-value-annotations:1.11.1")
-  implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0")
+  implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.1")
 
-  testImplementation(platform("org.junit:junit-bom:5.14.1"))
+  testImplementation(platform("org.junit:junit-bom:5.14.5"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
