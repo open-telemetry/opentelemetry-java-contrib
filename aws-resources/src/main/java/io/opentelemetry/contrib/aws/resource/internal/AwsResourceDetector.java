@@ -36,10 +36,11 @@ public class AwsResourceDetector implements ComponentProvider {
   @Override
   public Resource create(DeclarativeConfigProperties config) {
     ResourceBuilder builder = Resource.builder();
-    builder.putAll(BeanstalkResource.get());
+    // Apply general resources first so more specific platform attributes take precedence.
     builder.putAll(Ec2Resource.get());
     builder.putAll(EcsResource.get());
     builder.putAll(EksResource.get());
+    builder.putAll(BeanstalkResource.get());
     builder.putAll(LambdaResource.get());
     return builder.build();
   }
