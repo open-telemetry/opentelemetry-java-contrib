@@ -7,6 +7,7 @@ package io.opentelemetry.contrib.azure.resource;
 
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.AZURE_RESOURCE_GROUP_NAME;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_ACCOUNT_ID;
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_REGION;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AZURE_FUNCTIONS;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.FAAS_INSTANCE;
@@ -20,6 +21,8 @@ import static java.util.Objects.requireNonNull;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.common.AttributesBuilder;
+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +30,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** Resource provider for Azure Functions. */
-public final class AzureFunctionsResourceProvider extends CloudResourceProvider {
+public final class AzureFunctionsResourceProvider implements ConditionalResourceProvider {
 
   private static final Logger logger =
       Logger.getLogger(AzureFunctionsResourceProvider.class.getName());
@@ -59,8 +62,13 @@ public final class AzureFunctionsResourceProvider extends CloudResourceProvider 
   }
 
   @Override
-  public Resource createResource() {
+  public Resource createResource(ConfigProperties config) {
     return Resource.create(getAttributes());
+  }
+
+  @Override
+  public boolean shouldApply(ConfigProperties config, Resource existing) {
+    return existing.getAttribute(CLOUD_PROVIDER) == null;
   }
 
   public Attributes getAttributes() {
