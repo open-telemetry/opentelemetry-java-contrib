@@ -96,7 +96,7 @@ public final class AttributesMapper {
 
   // Type is checked via ValueType before casting
   @SuppressWarnings("unchecked")
-  private static AnyValue valueToAnyValue(Value<?> value) {
+  public static AnyValue valueToAnyValue(Value<?> value) {
     switch (value.getType()) {
       case STRING:
         return stringToAnyValue((String) value.getValue());
