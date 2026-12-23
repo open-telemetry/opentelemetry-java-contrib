@@ -14,14 +14,15 @@ import static io.opentelemetry.contrib.gcp.auth.GcpAuthAutoConfigurationCustomiz
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.google.auth.oauth2.AccessToken;
-import com.google.auth.oauth2.ComputeEngineCredentials;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.auth.oauth2.IdToken;
 import com.google.auth.oauth2.IdTokenProvider;
+import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.auto.value.AutoValue;
 import com.google.common.collect.ImmutableMap;
 import io.opentelemetry.api.common.AttributeKey;
@@ -1493,15 +1494,65 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
 
   @SuppressWarnings("CannotMockMethod")
   @Test
+  @ClearSystemProperty(key = "google.cloud.project")
+  @SetSystemProperty(key = "google.otel.auth.target.signals", value = "traces")
+  void testScopedCredentialsAreUsedForAccessTokenPath() throws IOException {
+    GoogleCredentials scopedCredentials = Mockito.mock(GoogleCredentials.class);
+    Mockito.when(mockedGoogleCredentials.createScopedRequired()).thenReturn(true);
+    Mockito.when(
+            mockedGoogleCredentials.createScoped(
+                Collections.singletonList("https://www.googleapis.com/auth/trace.append")))
+        .thenReturn(scopedCredentials);
+    Mockito.when(scopedCredentials.getProjectId()).thenReturn("scoped-resource-project");
+    Mockito.when(scopedCredentials.getRequestMetadata())
+        .thenReturn(
+            ImmutableMap.of(
+                "Authorization", Collections.singletonList("Bearer scoped-access-token")));
+
+    OtlpHttpSpanExporter mockOtlpHttpSpanExporter = mock(OtlpHttpSpanExporter.class);
+    OtlpHttpSpanExporterBuilder spyOtlpHttpSpanExporterBuilder =
+        Mockito.spy(OtlpHttpSpanExporter.builder());
+    when(spyOtlpHttpSpanExporterBuilder.build()).thenReturn(mockOtlpHttpSpanExporter);
+    when(mockOtlpHttpSpanExporter.shutdown()).thenReturn(CompletableResultCode.ofSuccess());
+    when(mockOtlpHttpSpanExporter.export(any())).thenReturn(CompletableResultCode.ofSuccess());
+    Mockito.when(mockOtlpHttpSpanExporter.toBuilder()).thenReturn(spyOtlpHttpSpanExporterBuilder);
+
+    try (MockedStatic<GoogleCredentials> googleCredentialsMockedStatic =
+        Mockito.mockStatic(GoogleCredentials.class)) {
+      googleCredentialsMockedStatic
+          .when(GoogleCredentials::getApplicationDefault)
+          .thenReturn(mockedGoogleCredentials);
+
+      OpenTelemetrySdk sdk = buildOpenTelemetrySdkWithExporter(mockOtlpHttpSpanExporter);
+      generateTestSpan(sdk);
+      assertThat(sdk.shutdown().join(10, TimeUnit.SECONDS).isSuccess()).isTrue();
+
+      Mockito.verify(mockOtlpHttpSpanExporter, Mockito.times(1)).toBuilder();
+      Mockito.verify(spyOtlpHttpSpanExporterBuilder, Mockito.times(1))
+          .setHeaders(traceHeaderSupplierCaptor.capture());
+      assertThat(traceHeaderSupplierCaptor.getValue().get())
+          .containsEntry("Authorization", "Bearer scoped-access-token");
+      Mockito.verify(mockedGoogleCredentials)
+          .createScoped(Collections.singletonList("https://www.googleapis.com/auth/trace.append"));
+      Mockito.verify(mockedGoogleCredentials, Mockito.never()).getRequestMetadata();
+      Mockito.verify(mockedGoogleCredentials, Mockito.never()).getProjectId();
+      Mockito.verify(scopedCredentials).getProjectId();
+      Mockito.verify(scopedCredentials, Mockito.atLeastOnce()).getRequestMetadata();
+    }
+  }
+
+  @SuppressWarnings("CannotMockMethod")
+  @Test
   @SetSystemProperty(key = "google.auth.token.type", value = "id_token")
   @SetSystemProperty(key = "google.auth.id.token.audience", value = "https://otelcol.example.com")
   @SetSystemProperty(key = "google.otel.auth.target.signals", value = "traces")
   void testTraceCustomizerOtlpHttpWithIdToken() throws IOException {
     String fakeIdToken = craftFakeIdToken();
-    ComputeEngineCredentials mockComputeEngineCredentials =
-        Mockito.mock(ComputeEngineCredentials.class);
+    ServiceAccountCredentials mockServiceAccountCredentials =
+        Mockito.mock(ServiceAccountCredentials.class);
+    Mockito.lenient().when(mockServiceAccountCredentials.createScopedRequired()).thenReturn(true);
     Mockito.when(
-            mockComputeEngineCredentials.idTokenWithAudience(
+            mockServiceAccountCredentials.idTokenWithAudience(
                 Mockito.eq("https://otelcol.example.com"),
                 Mockito.argThat(options -> options.contains(IdTokenProvider.Option.INCLUDE_EMAIL))))
         .thenReturn(IdToken.create(fakeIdToken));
@@ -1523,7 +1574,7 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
         Mockito.mockStatic(GoogleCredentials.class)) {
       googleCredentialsMockedStatic
           .when(GoogleCredentials::getApplicationDefault)
-          .thenReturn(mockComputeEngineCredentials);
+          .thenReturn(mockServiceAccountCredentials);
 
       OpenTelemetrySdk sdk = buildOpenTelemetrySdkWithExporter(mockOtlpHttpSpanExporter);
       generateTestSpan(sdk);
@@ -1538,6 +1589,8 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
       assertThat(headers)
           .containsEntry("Authorization", "Bearer " + fakeIdToken)
           .doesNotContainKey(QUOTA_USER_PROJECT_HEADER);
+      Mockito.verify(mockServiceAccountCredentials, Mockito.never()).createScoped(anyList());
+      Mockito.verify(mockServiceAccountCredentials, Mockito.never()).createScopedRequired();
 
       Mockito.verify(mockOtlpHttpSpanExporter, Mockito.atLeast(1)).export(Mockito.anyCollection());
 
@@ -1556,7 +1609,7 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
   @SetSystemProperty(key = "google.otel.auth.target.signals", value = "traces")
   @ClearSystemProperty(key = "google.auth.id.token.audience")
   void testIdTokenWithoutAudienceFallsBackToAccessToken() throws IOException {
-    assertConfiguredCredentialsForTraceFallbackToAccessToken();
+    assertConfiguredCredentialsForTraceFallbackToAccessToken(true);
   }
 
   @Test
@@ -1565,7 +1618,7 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
   @SetSystemProperty(key = "google.otel.auth.target.signals", value = "traces")
   void testIdTokenWithNonIdTokenProviderCredentialsFallsBackToAccessToken() throws IOException {
     // The mocked GoogleCredentials does not implement IdTokenProvider.
-    assertConfiguredCredentialsForTraceFallbackToAccessToken();
+    assertConfiguredCredentialsForTraceFallbackToAccessToken(true);
   }
 
   @Test
@@ -1573,12 +1626,17 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
   @SetSystemProperty(key = "google.otel.auth.target.signals", value = "traces")
   @SetSystemProperty(key = "google.cloud.project", value = "test-gcp-project")
   void testUnsupportedTokenTypeFallsBackToAccessToken() throws IOException {
-    assertConfiguredCredentialsForTraceFallbackToAccessToken();
+    assertConfiguredCredentialsForTraceFallbackToAccessToken(false);
   }
 
-  // Asserts a misconfigured id_token setup falls back to access tokens on the trace exporter.
+  // Asserts credentials used on the trace exporter for a token-type fallback: unmodified ADC for
+  // misconfigured id_token, scoped ADC for an unsupported token type.
   @SuppressWarnings("CannotMockMethod")
-  private void assertConfiguredCredentialsForTraceFallbackToAccessToken() throws IOException {
+  private void assertConfiguredCredentialsForTraceFallbackToAccessToken(
+      boolean expectUnmodifiedCredentials) throws IOException {
+    if (expectUnmodifiedCredentials) {
+      Mockito.lenient().when(mockedGoogleCredentials.createScopedRequired()).thenReturn(true);
+    }
     AccessToken fakeAccessToken = new AccessToken("fake-access-token", Date.from(Instant.now()));
     Mockito.when(mockedGoogleCredentials.getRequestMetadata())
         .thenReturn(
@@ -1609,6 +1667,10 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
           .setHeaders(traceHeaderSupplierCaptor.capture());
       Map<String, String> headers = traceHeaderSupplierCaptor.getValue().get();
       assertThat(headers).containsEntry("Authorization", "Bearer fake-access-token");
+      if (expectUnmodifiedCredentials) {
+        Mockito.verify(mockedGoogleCredentials, Mockito.never()).createScoped(anyList());
+        Mockito.verify(mockedGoogleCredentials, Mockito.never()).createScopedRequired();
+      }
     }
   }
 
