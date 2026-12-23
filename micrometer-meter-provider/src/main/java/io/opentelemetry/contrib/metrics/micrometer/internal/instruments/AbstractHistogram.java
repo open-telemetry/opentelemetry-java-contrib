@@ -19,13 +19,26 @@ abstract class AbstractHistogram extends AbstractInstrument {
     this.explicitBucketBoundaries = instrumentState.explicitBucketBoundariesAdvice();
   }
 
-  public DistributionSummary distribution(Attributes attributes) {
-    return DistributionSummary.builder(name())
-        .tags(attributesToTags(attributes))
-        .description(description())
-        .baseUnit(unit())
-        .serviceLevelObjectives(serviceLevelObjectives(explicitBucketBoundaries))
-        .register(meterRegistry());
+  protected final void record(Attributes attributes, double value) {
+    DistributionSummary distribution = distribution(attributes);
+    if (distribution != null) {
+      distribution.record(value);
+    }
+  }
+
+  /** Returns {@code null} if the distribution summary could not be registered. */
+  @Nullable
+  private DistributionSummary distribution(Attributes attributes) {
+    return registerMeter(
+        "distribution summary",
+        attributes,
+        registry ->
+            DistributionSummary.builder(name())
+                .tags(attributesToTags(attributes))
+                .description(description())
+                .baseUnit(unit())
+                .serviceLevelObjectives(serviceLevelObjectives(explicitBucketBoundaries))
+                .register(registry));
   }
 
   @Nullable
