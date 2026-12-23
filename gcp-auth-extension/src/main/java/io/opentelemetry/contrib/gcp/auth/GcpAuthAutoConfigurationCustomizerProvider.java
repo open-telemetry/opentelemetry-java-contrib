@@ -152,7 +152,8 @@ public class GcpAuthAutoConfigurationCustomizerProvider
     // Creates the credentials used for authentication based on the configured token type. For the
     // default token type (access_token), required scopes are applied to the ADC if missing. For
     // id_token, the Application Default Credentials are wrapped into IdTokenCredentials which mint
-    // Google-signed ID tokens for the configured audience.
+    // Google-signed ID tokens for the configured audience; if ID tokens cannot be minted, the ADC
+    // are returned unmodified without applying OAuth scopes.
     private static OAuth2Credentials createCredentials(ConfigProperties configProperties) {
       GoogleCredentials applicationDefaultCredentials;
       try {
@@ -165,6 +166,8 @@ public class GcpAuthAutoConfigurationCustomizerProvider
         return scopeCredentialsForTargetSignals(applicationDefaultCredentials, configProperties);
       }
 
+      // Fallbacks below return unmodified ADC: applying OAuth scopes would mint Google Cloud API
+      // access tokens for an endpoint configured to receive ID tokens.
       String audience =
           ConfigurableOption.GOOGLE_AUTH_ID_TOKEN_AUDIENCE.getConfiguredValueWithFallback(
               configProperties, () -> "");
@@ -178,10 +181,10 @@ public class GcpAuthAutoConfigurationCustomizerProvider
         };
         logger.log(
             Level.WARNING,
-            "{0} is set to {1} but {2} is not configured; falling back to access tokens."
-                + " Configure it by exporting environment variable {3} or system property {4}.",
+            "{0} is set to {1} but {2} is not configured; falling back to unmodified Application Default Credentials without applying OAuth scopes."
+                + " Configure {2} by exporting environment variable {3} or system property {4}.",
             params);
-        return scopeCredentialsForTargetSignals(applicationDefaultCredentials, configProperties);
+        return applicationDefaultCredentials;
       }
       if (!(applicationDefaultCredentials instanceof IdTokenProvider)) {
         String[] params = {
@@ -191,9 +194,10 @@ public class GcpAuthAutoConfigurationCustomizerProvider
         };
         logger.log(
             Level.WARNING,
-            "{0} is set to {1} but the retrieved Application Default Credentials ({2}) cannot mint ID tokens; falling back to access tokens. Use a credential type implementing IdTokenProvider, for example the default service account of a GCP compute environment, a service account key, or impersonated credentials.",
+            "{0} is set to {1} but the retrieved Application Default Credentials ({2}) cannot mint ID tokens; falling back to unmodified Application Default Credentials without applying OAuth scopes."
+                + " Use a credential type implementing IdTokenProvider, for example the default service account of a GCP compute environment, a service account key, or impersonated credentials.",
             params);
-        return scopeCredentialsForTargetSignals(applicationDefaultCredentials, configProperties);
+        return applicationDefaultCredentials;
       }
       return IdTokenCredentials.newBuilder()
           .setIdTokenProvider((IdTokenProvider) applicationDefaultCredentials)
@@ -203,7 +207,8 @@ public class GcpAuthAutoConfigurationCustomizerProvider
     }
   }
 
-  // Only access-token paths use this helper, including fallbacks from ID token configuration.
+  // visible for testing only
+  // Applies OAuth scopes on access-token paths when Application Default Credentials require them.
   static GoogleCredentials scopeCredentialsForTargetSignals(
       GoogleCredentials credentials, ConfigProperties configProperties) {
     if (!credentials.createScopedRequired()) {
