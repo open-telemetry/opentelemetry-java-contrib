@@ -8,14 +8,13 @@ description: >-
 source_path: cel-sampler
 component_types:
   - library
-  - agent-extension
 docs_url: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/cel-sampler/README.md#declarative-configuration
 usage: >-
-  Add the artifact to the runtime classpath and configure it with declarative SDK configuration
-  by setting `cel_based` under `tracer_provider.sampler` (or nested in another sampler such as
-  `parent_based.root`). With the OpenTelemetry Java agent, load the artifact as an extension via
-  `otel.javaagent.extensions` and use declarative configuration. There are no SDK
-  autoconfiguration system properties for this sampler.
+  With the SDK, add the artifact to the runtime classpath and configure it with declarative SDK
+  configuration by setting `cel_based` under `tracer_provider.sampler` (or nested in another
+  sampler such as `parent_based.root`). The published jar does not include its CEL dependencies,
+  so it cannot be loaded on its own as a Java agent extension. There are no SDK autoconfiguration
+  system properties for this sampler.
 status:
   stability: alpha
 artifact:
