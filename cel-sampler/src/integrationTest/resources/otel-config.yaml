@@ -1,0 +1,15 @@
+file_format: "1.0"
+tracer_provider:
+  processors:
+    - simple:
+        exporter:
+          console:
+  sampler:
+    parent_based:
+      root:
+        cel_based:
+          fallback_sampler:
+            always_on:
+          expressions:
+            - action: DROP
+              expression: spanKind == 'SERVER' && attribute['url.path'].startsWith('/healthcheck')
