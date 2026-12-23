@@ -12,6 +12,12 @@ import io.opentelemetry.sdk.resources.Resource;
 /** {@link ResourceProvider} for automatically configuring {@link Ec2Resource}. */
 public final class Ec2ResourceProvider extends CloudResourceProvider {
   @Override
+  public int order() {
+    // Run after HostResourceProvider and before the Beanstalk, ECS and EKS providers.
+    return 100;
+  }
+
+  @Override
   public Resource createResource(ConfigProperties config) {
     return Ec2Resource.get();
   }
