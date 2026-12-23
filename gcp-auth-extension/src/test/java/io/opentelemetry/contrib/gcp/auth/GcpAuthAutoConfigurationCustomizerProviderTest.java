@@ -1634,11 +1634,17 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
   @SuppressWarnings("CannotMockMethod")
   private void assertConfiguredCredentialsForTraceFallbackToAccessToken(
       boolean expectUnmodifiedCredentials) throws IOException {
-    if (expectUnmodifiedCredentials) {
-      Mockito.lenient().when(mockedGoogleCredentials.createScopedRequired()).thenReturn(true);
+    Mockito.lenient().when(mockedGoogleCredentials.createScopedRequired()).thenReturn(true);
+    GoogleCredentials expectedCredentials = mockedGoogleCredentials;
+    if (!expectUnmodifiedCredentials) {
+      expectedCredentials = Mockito.mock(GoogleCredentials.class);
+      Mockito.when(
+              mockedGoogleCredentials.createScoped(
+                  Collections.singletonList("https://www.googleapis.com/auth/trace.append")))
+          .thenReturn(expectedCredentials);
     }
     AccessToken fakeAccessToken = new AccessToken("fake-access-token", Date.from(Instant.now()));
-    Mockito.when(mockedGoogleCredentials.getRequestMetadata())
+    Mockito.when(expectedCredentials.getRequestMetadata())
         .thenReturn(
             ImmutableMap.of(
                 "Authorization",
@@ -1670,6 +1676,12 @@ class GcpAuthAutoConfigurationCustomizerProviderTest {
       if (expectUnmodifiedCredentials) {
         Mockito.verify(mockedGoogleCredentials, Mockito.never()).createScoped(anyList());
         Mockito.verify(mockedGoogleCredentials, Mockito.never()).createScopedRequired();
+      } else {
+        Mockito.verify(mockedGoogleCredentials)
+            .createScoped(
+                Collections.singletonList("https://www.googleapis.com/auth/trace.append"));
+        Mockito.verify(mockedGoogleCredentials, Mockito.never()).getRequestMetadata();
+        Mockito.verify(expectedCredentials, Mockito.atLeastOnce()).getRequestMetadata();
       }
     }
   }
