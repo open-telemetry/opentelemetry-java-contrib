@@ -17,7 +17,14 @@ import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_REMOTE_TARGE
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_SPAN_KIND;
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_STREAM_NAME;
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_TABLE_NAME;
+import static io.opentelemetry.semconv.HttpAttributes.HTTP_REQUEST_METHOD;
+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;
+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;
+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;
+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;
 import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_NAME;
+import static io.opentelemetry.semconv.UrlAttributes.URL_FULL;
+import static io.opentelemetry.semconv.UrlAttributes.URL_PATH;
 import static java.util.logging.Level.FINEST;
 
 import io.opentelemetry.api.common.AttributeKey;
@@ -31,6 +38,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Optional;
 import java.util.logging.Logger;
+import javax.annotation.Nullable;
 
 /**
  * AwsMetricAttributeGenerator generates very specific metric attributes based on low-cardinality
@@ -64,6 +72,10 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
   // copied from GraphqlIncubatingAttributes
   private static final AttributeKey<String> GRAPHQL_OPERATION_TYPE =
       stringKey("graphql.operation.type");
+  // Legacy HTTP and network attributes, only read when the stable attribute they were replaced by
+  // is absent. The stable keys (http.request.method, url.path, url.full, server.address,
+  // server.port, network.peer.address, network.peer.port) are referenced from the semconv classes
+  // they are defined in.
   // copied from HttpIncubatingAttributes
   private static final AttributeKey<String> HTTP_METHOD = stringKey("http.method");
   private static final AttributeKey<String> HTTP_TARGET = stringKey("http.target");
@@ -142,8 +154,9 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
 
   /**
    * Ingress operation (i.e. operation for Server and Consumer spans) will be generated from
-   * "http.method + http.target/with the first API path parameter" if the default span name equals
-   * null, UnknownOperation or http.method value.
+   * "http.request.method + url.path/with the first API path parameter" (or their legacy
+   * equivalents, http.method and http.target) if the default span name equals null,
+   * UnknownOperation or the HTTP method value.
    */
   private static void setIngressOperation(SpanData span, AttributesBuilder builder) {
     String operation;
@@ -167,8 +180,8 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
     if (operation == null || operation.equals(UNKNOWN_OPERATION)) {
       return false;
     }
-    if (isKeyPresent(span, HTTP_METHOD)) {
-      String httpMethod = span.getAttributes().get(HTTP_METHOD);
+    String httpMethod = getAttribute(span, HTTP_REQUEST_METHOD, HTTP_METHOD);
+    if (httpMethod != null) {
       return !operation.equals(httpMethod);
     }
     return true;
@@ -221,9 +234,11 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
    * </ul>
    *
    * if the selected attributes are still producing the UnknownRemoteService or
-   * UnknownRemoteOperation, `net.peer.name`, `net.peer.port`, `net.peer.sock.addr` and
-   * `net.peer.sock.port` will be used to derive the RemoteService. And `http.method` and `http.url`
-   * will be used to derive the RemoteOperation.
+   * UnknownRemoteOperation, `server.address`, `server.port`, `network.peer.address` and
+   * `network.peer.port` (or their legacy equivalents, `net.peer.name`, `net.peer.port`,
+   * `net.sock.peer.addr` and `net.sock.peer.port`) will be used to derive the RemoteService. And
+   * `http.request.method` and `url.full` (or their legacy equivalents, `http.method` and
+   * `http.url`) will be used to derive the RemoteOperation.
    */
   private static void setRemoteServiceAndOperation(SpanData span, AttributesBuilder builder) {
     String remoteService = UNKNOWN_REMOTE_SERVICE;
@@ -271,19 +286,15 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
    */
   private static String generateIngressOperation(SpanData span) {
     String operation = UNKNOWN_OPERATION;
-    if (isKeyPresent(span, HTTP_TARGET)) {
-      String httpTarget = span.getAttributes().get(HTTP_TARGET);
+    String httpTarget = getAttribute(span, URL_PATH, HTTP_TARGET);
+    if (httpTarget != null) {
       // get the first part from API path string as operation value
       // the more levels/parts we get from API path the higher chance for getting high cardinality
       // data
-      if (httpTarget != null) {
-        operation = extractApiPathValue(httpTarget);
-        if (isKeyPresent(span, HTTP_METHOD)) {
-          String httpMethod = span.getAttributes().get(HTTP_METHOD);
-          if (httpMethod != null) {
-            operation = httpMethod + " " + operation;
-          }
-        }
+      operation = extractApiPathValue(httpTarget);
+      String httpMethod = getAttribute(span, HTTP_REQUEST_METHOD, HTTP_METHOD);
+      if (httpMethod != null) {
+        operation = httpMethod + " " + operation;
       }
     }
     return operation;
@@ -291,24 +302,21 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
 
   /**
    * When the remote call operation is undetermined for http use cases, will try to extract the
-   * remote operation name from http url string
+   * remote operation name from the full http url string
    */
   private static String generateRemoteOperation(SpanData span) {
     String remoteOperation = UNKNOWN_REMOTE_OPERATION;
-    if (isKeyPresent(span, HTTP_URL)) {
-      String httpUrl = span.getAttributes().get(HTTP_URL);
+    String httpUrl = getAttribute(span, URL_FULL, HTTP_URL);
+    if (httpUrl != null) {
       try {
-        URL url;
-        if (httpUrl != null) {
-          url = new URL(httpUrl);
-          remoteOperation = extractApiPathValue(url.getPath());
-        }
+        URL url = new URL(httpUrl);
+        remoteOperation = extractApiPathValue(url.getPath());
       } catch (MalformedURLException e) {
-        logger.log(FINEST, "invalid http.url attribute: ", httpUrl);
+        logger.log(FINEST, "invalid url attribute: ", httpUrl);
       }
     }
-    if (isKeyPresent(span, HTTP_METHOD)) {
-      String httpMethod = span.getAttributes().get(HTTP_METHOD);
+    String httpMethod = getAttribute(span, HTTP_REQUEST_METHOD, HTTP_METHOD);
+    if (httpMethod != null) {
       remoteOperation = httpMethod + " " + remoteOperation;
     }
     if (remoteOperation.equals(UNKNOWN_REMOTE_OPERATION)) {
@@ -336,20 +344,24 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
 
   private static String generateRemoteService(SpanData span) {
     String remoteService = UNKNOWN_REMOTE_SERVICE;
-    if (isKeyPresent(span, NET_PEER_NAME)) {
-      remoteService = getRemoteService(span, NET_PEER_NAME);
-      if (isKeyPresent(span, NET_PEER_PORT)) {
-        Long port = span.getAttributes().get(NET_PEER_PORT);
-        remoteService += ":" + port;
-      }
-    } else if (isKeyPresent(span, NET_SOCK_PEER_ADDR)) {
-      remoteService = getRemoteService(span, NET_SOCK_PEER_ADDR);
-      if (isKeyPresent(span, NET_SOCK_PEER_PORT)) {
-        Long port = span.getAttributes().get(NET_SOCK_PEER_PORT);
+    String peerName = getAttribute(span, SERVER_ADDRESS, NET_PEER_NAME);
+    if (peerName != null) {
+      remoteService = peerName;
+      Long port = getAttribute(span, SERVER_PORT, NET_PEER_PORT);
+      if (port != null) {
         remoteService += ":" + port;
       }
     } else {
-      logUnknownAttribute(AWS_REMOTE_SERVICE, span);
+      String sockPeerAddr = getAttribute(span, NETWORK_PEER_ADDRESS, NET_SOCK_PEER_ADDR);
+      if (sockPeerAddr != null) {
+        remoteService = sockPeerAddr;
+        Long port = getAttribute(span, NETWORK_PEER_PORT, NET_SOCK_PEER_PORT);
+        if (port != null) {
+          remoteService += ":" + port;
+        }
+      } else {
+        logUnknownAttribute(AWS_REMOTE_SERVICE, span);
+      }
     }
     return remoteService;
   }
@@ -362,6 +374,21 @@ final class AwsMetricAttributeGenerator implements MetricAttributeGenerator {
 
   private static boolean isKeyPresent(SpanData span, AttributeKey<?> key) {
     return span.getAttributes().get(key) != null;
+  }
+
+  /**
+   * Returns the value of a stable semantic convention attribute, falling back to the legacy
+   * attribute it replaced when the stable one is not present. Spans may carry either, or both when
+   * instrumentation is configured to emit duplicate conventions.
+   */
+  @Nullable
+  private static <T> T getAttribute(
+      SpanData span, AttributeKey<T> stableKey, AttributeKey<T> legacyKey) {
+    T value = span.getAttributes().get(stableKey);
+    if (value == null) {
+      value = span.getAttributes().get(legacyKey);
+    }
+    return value;
   }
 
   private static String getRemoteService(SpanData span, AttributeKey<String> remoteServiceKey) {
