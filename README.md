@@ -51,11 +51,12 @@ responsibilities, admission requirements, and the recruitment and retirement pro
 
 \* `alpha`, `beta` and `stable` are currently used to denote library status per
 [otep 0232](https://github.com/open-telemetry/opentelemetry-specification/blob/main/oteps/0232-maturity-of-otel.md).
-To reach stable status,
-the library needs to have stable APIs, stable semantic conventions, and be production ready. On reaching stable status,
-the `otel.stable` value in `gradle.properties` should be set to `true`. Note that currently all the libraries are
-released together with the version of this repo, so breaking changes (after stable status is reached) would bump the
-major version of all libraries together. This could get complicated, so `stable` has a high bar.
+To reach stable status,the library needs to have stable APIs, stable semantic conventions, and be production ready.
+Modules declare theirstability in `gradle.properties` using `otel.release=alpha` or `otel.release=beta`,
+and omit `otel.release` once stable.
+Note that currently all the libraries are released together with the version of this repo, so breaking changes (after
+stable status is reached) would bump the major version of all libraries together. This could get complicated, so
+`stable` has a high bar.
 
 ## Contributing
 
