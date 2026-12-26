@@ -52,8 +52,7 @@ final class GcpMetadataConfig {
   private final int connectTimeoutMs;
   private final int readTimeoutMs;
   private final Map<String, String> cachedAttributes = new ConcurrentHashMap<>();
-  private final Object urlLock = new Object();
-  @Nullable private volatile MetadataBaseUrl url;
+  @Nullable private MetadataBaseUrl url;
 
   private GcpMetadataConfig() {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
@@ -284,18 +283,11 @@ final class GcpMetadataConfig {
     return connection;
   }
 
-  private MetadataBaseUrl getMetadataBaseUrl() {
-    MetadataBaseUrl baseUrl = this.url;
-    if (baseUrl == null) {
-      synchronized (urlLock) {
-        baseUrl = this.url;
-        if (baseUrl == null) {
-          baseUrl = resolveMetadataBaseUrl(Objects.requireNonNull(environmentVariables));
-          this.url = baseUrl;
-        }
-      }
+  private synchronized MetadataBaseUrl getMetadataBaseUrl() {
+    if (this.url == null) {
+      this.url = resolveMetadataBaseUrl(Objects.requireNonNull(environmentVariables));
     }
-    return baseUrl;
+    return this.url;
   }
 
   private static MetadataBaseUrl resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
