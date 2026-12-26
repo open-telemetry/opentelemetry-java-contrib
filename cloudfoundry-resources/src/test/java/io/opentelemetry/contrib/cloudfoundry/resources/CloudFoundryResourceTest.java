@@ -21,6 +21,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CloudFoundryResourceTest {
 
@@ -55,6 +57,14 @@ class CloudFoundryResourceTest {
   @Test
   void emptyVcapApplication() {
     Map<String, String> env = createVcapApplicationEnv("");
+    Resource resource = CloudFoundryResource.buildResource(env::get);
+    assertThat(resource).isEqualTo(Resource.empty());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"123", "[]", "\"x\"", " "})
+  void nonObjectVcapApplication(String value) {
+    Map<String, String> env = createVcapApplicationEnv(value);
     Resource resource = CloudFoundryResource.buildResource(env::get);
     assertThat(resource).isEqualTo(Resource.empty());
   }
