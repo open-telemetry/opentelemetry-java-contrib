@@ -60,7 +60,10 @@ public final class CloudFoundryResource {
 
     AttributesBuilder builder = Attributes.builder();
     try (JsonParser parser = JSON_FACTORY.createParser(vcapAppRaw)) {
-      parser.nextToken();
+      if (parser.nextToken() != JsonToken.START_OBJECT) {
+        LOG.warning("Cannot parse contents of environment variable VCAP_APPLICATION. Invalid JSON");
+        return Resource.empty();
+      }
       while (parser.nextToken() != JsonToken.END_OBJECT) {
         String name = parser.currentName();
         parser.nextToken();
