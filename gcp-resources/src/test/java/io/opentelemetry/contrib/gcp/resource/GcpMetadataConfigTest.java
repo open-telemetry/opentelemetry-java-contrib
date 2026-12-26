@@ -6,7 +6,6 @@
 package io.opentelemetry.contrib.gcp.resource;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
@@ -15,11 +14,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.singletonMap;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
-import io.github.netmikey.logunit.api.LogCapturer;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.util.HashMap;
@@ -28,19 +25,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.slf4j.event.Level;
 
 @WireMockTest(httpPort = 8090)
 class GcpMetadataConfigTest {
-  @RegisterExtension
-  LogCapturer logs = LogCapturer.create().captureForType(GcpMetadataConfig.class, Level.WARN);
-
   private static final String mockProjectId = "pid";
   private static final String mockZone = "country-region-zone";
   private static final String mockRegion = "country-region1";
@@ -334,39 +326,11 @@ class GcpMetadataConfigTest {
   }
 
   @ParameterizedTest
-  @ValueSource(
-      strings = {
-        ":8090",
-        "localhost:0",
-        "localhost:65536",
-        "localhost:99999",
-        "localhost:notaport",
-        "[::1]:99999",
-        "/",
-        "///",
-        "http://localhost:8090",
-        "https://localhost:8090"
-      })
+  @ValueSource(strings = {"localhost:notaport", "localhost:99999", "[::1]:99999"})
   void testInvalidGceMetadataHostReturnsNull(String invalidHost) {
-    TestUtils.stubEndpoint("/computeMetadata/v1/project/project-id", "override-pid");
     GcpMetadataConfig config =
         new GcpMetadataConfig(new EnvVarMock(singletonMap("GCE_METADATA_HOST", invalidHost)));
 
-    assertThatThrownBy(() -> config.openConnection("project/project-id"))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining(invalidHost);
-    assertThat(config.getProjectId()).isNull();
-    verify(0, getRequestedFor(anyUrl()));
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"http://localhost:0/", "http://localhost:99999/", "file:///etc/passwd"})
-  void testInvalidBaseUrlReturnsNull(String invalidUrl) {
-    GcpMetadataConfig config = new GcpMetadataConfig(invalidUrl);
-
-    assertThatThrownBy(() -> config.openConnection("project/project-id"))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining(invalidUrl);
     assertThat(config.getProjectId()).isNull();
   }
 
@@ -392,24 +356,6 @@ class GcpMetadataConfigTest {
   }
 
   @Test
-  void testInvalidMetadataBaseUrlResolvedLazilyAndCached() {
-    AtomicInteger envReads = new AtomicInteger();
-    EnvironmentVariables envVars =
-        key -> {
-          envReads.incrementAndGet();
-          return "GCE_METADATA_HOST".equals(key) ? "http://localhost:8090" : null;
-        };
-
-    GcpMetadataConfig config = new GcpMetadataConfig(envVars);
-    assertThat(envReads.get()).isEqualTo(0);
-
-    assertThat(config.getProjectId()).isNull();
-    assertThat(config.getInstanceId()).isNull();
-    assertThat(envReads.get()).isEqualTo(1);
-    verify(0, getRequestedFor(anyUrl()));
-  }
-
-  @Test
   void testRedirectIsNotFollowed() {
     stubFor(
         get(urlEqualTo("/project/project-id"))
@@ -428,21 +374,5 @@ class GcpMetadataConfigTest {
     GcpMetadataConfig config = new GcpMetadataConfig("http://localhost:8090/");
     assertThat(config.getProjectId()).isNull();
     verify(0, getRequestedFor(urlEqualTo("/redirected")));
-  }
-
-  @Test
-  void testInvalidGceMetadataHostLogsWarning() {
-    GcpMetadataConfig config =
-        new GcpMetadataConfig(
-            new EnvVarMock(singletonMap("GCE_METADATA_HOST", "http://localhost:8090")));
-
-    assertThat(config.getProjectId()).isNull();
-    assertThat(logs.getEvents())
-        .anySatisfy(event -> {
-          assertThat(event.getLevel()).isEqualTo(Level.WARN);
-          assertThat(event.getMessage()).contains("GCP resource detection disabled");
-          assertThat(event.getThrowable().getMessage())
-              .contains("http://http://localhost:8090/computeMetadata/v1/");
-        });
   }
 }

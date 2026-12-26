@@ -6,14 +6,12 @@
 package io.opentelemetry.contrib.gcp.resource;
 
 import static java.util.logging.Level.FINE;
-import static java.util.logging.Level.WARNING;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -39,7 +37,8 @@ final class GcpMetadataConfig {
   private static final String METADATA_PATH = "/computeMetadata/v1/";
   private static final String GCE_METADATA_HOST_ENV = "GCE_METADATA_HOST";
   // GKE's metadata server can take a few seconds to start accepting requests on a new Pod, so
-  // use 2s connect / 5s read timeouts (matching the Go and Python OTel GCP resource detectors).
+  // use 2s connect / 5s read timeouts (matching Python's 2s connect / 5s read and Go's 2s dial /
+  // 5s request timeouts).
   private static final int DEFAULT_CONNECT_TIMEOUT_MS = 2_000;
   private static final int DEFAULT_READ_TIMEOUT_MS = 5_000;
   private static final int MAX_METADATA_VALUE_CHARS = 4096;
@@ -52,7 +51,7 @@ final class GcpMetadataConfig {
   private final int connectTimeoutMs;
   private final int readTimeoutMs;
   private final Map<String, String> cachedAttributes = new ConcurrentHashMap<>();
-  @Nullable private MetadataBaseUrl url;
+  @Nullable private String url;
 
   private GcpMetadataConfig() {
     this(EnvironmentVariables.DEFAULT_INSTANCE);
@@ -75,7 +74,7 @@ final class GcpMetadataConfig {
     this.environmentVariables = null;
     this.connectTimeoutMs = connectTimeoutMs;
     this.readTimeoutMs = readTimeoutMs;
-    this.url = validateMetadataBaseUrl(url);
+    this.url = url;
   }
 
   // Returns null on failure to retrieve from metadata server
@@ -255,11 +254,8 @@ final class GcpMetadataConfig {
           return value.isEmpty() ? null : value;
         }
       }
-    } catch (IOException e) {
+    } catch (Exception e) {
       LOGGER.log(FINE, e, () -> "Failed to fetch GCP metadata attribute: " + attributeName);
-    } catch (IllegalArgumentException e) {
-      LOGGER.log(
-          WARNING, e, () -> "Failed to resolve GCP metadata URL; GCP resource detection disabled");
     } finally {
       if (connection != null) {
         connection.disconnect();
@@ -270,11 +266,7 @@ final class GcpMetadataConfig {
 
   // Visible for testing
   HttpURLConnection openConnection(String attributeName) throws IOException {
-    MetadataBaseUrl baseUrl = getMetadataBaseUrl();
-    if (!baseUrl.valid) {
-      throw new IllegalArgumentException("Invalid metadata URL: " + baseUrl.url);
-    }
-    URL url = new URL(baseUrl.url + attributeName);
+    URL url = new URL(getMetadataBaseUrl() + attributeName);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     connection.setConnectTimeout(connectTimeoutMs);
     connection.setReadTimeout(readTimeoutMs);
@@ -283,60 +275,18 @@ final class GcpMetadataConfig {
     return connection;
   }
 
-  private synchronized MetadataBaseUrl getMetadataBaseUrl() {
+  private synchronized String getMetadataBaseUrl() {
     if (this.url == null) {
       this.url = resolveMetadataBaseUrl(Objects.requireNonNull(environmentVariables));
     }
     return this.url;
   }
 
-  private static MetadataBaseUrl resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
+  private static String resolveMetadataBaseUrl(EnvironmentVariables environmentVariables) {
     String host = environmentVariables.get(GCE_METADATA_HOST_ENV);
     if (host == null || host.trim().isEmpty()) {
-      return MetadataBaseUrl.valid("http://" + DEFAULT_METADATA_HOST + METADATA_PATH);
+      return "http://" + DEFAULT_METADATA_HOST + METADATA_PATH;
     }
-    return validateMetadataBaseUrl("http://" + host.trim() + METADATA_PATH);
-  }
-
-  private static MetadataBaseUrl validateMetadataBaseUrl(String candidate) {
-    return isValidMetadataBaseUrl(candidate)
-        ? MetadataBaseUrl.valid(candidate)
-        : MetadataBaseUrl.invalid(candidate);
-  }
-
-  private static boolean isValidMetadataBaseUrl(String candidate) {
-    try {
-      URL parsed = new URL(candidate);
-      String protocol = parsed.getProtocol();
-      String authority = parsed.getAuthority();
-      String host = parsed.getHost();
-      int port = parsed.getPort();
-      return ("http".equals(protocol) || "https".equals(protocol))
-          && authority != null
-          && !authority.endsWith(":")
-          && host != null
-          && !host.isEmpty()
-          && (port == -1 || (port >= 1 && port <= 65535));
-    } catch (MalformedURLException e) {
-      return false;
-    }
-  }
-
-  private static final class MetadataBaseUrl {
-    final String url;
-    final boolean valid;
-
-    private MetadataBaseUrl(String url, boolean valid) {
-      this.url = url;
-      this.valid = valid;
-    }
-
-    static MetadataBaseUrl valid(String url) {
-      return new MetadataBaseUrl(url, /* valid= */ true);
-    }
-
-    static MetadataBaseUrl invalid(String url) {
-      return new MetadataBaseUrl(url, /* valid= */ false);
-    }
+    return "http://" + host.trim() + METADATA_PATH;
   }
 }
