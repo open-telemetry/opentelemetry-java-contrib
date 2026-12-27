@@ -50,19 +50,25 @@ public final class RecipeManager {
     }
   }
 
-  /** Builder for {@link RequestRecipe}. */
+  /**
+   * Builder for {@link RequestRecipe}.
+   *
+   * <p>A thread can hold a builder while another one builds it. Fields added after that go to the
+   * next recipe, so they are not lost.
+   */
   public final class RecipeBuilder {
     private final Set<Field> fields = new HashSet<>();
 
     @CanIgnoreReturnValue
     public RecipeBuilder addField(Field field) {
-      fields.add(field);
-      return this;
+      return addAllFields(Collections.singleton(field));
     }
 
     @CanIgnoreReturnValue
     public RecipeBuilder addAllFields(Collection<Field> fields) {
-      this.fields.addAll(fields);
+      synchronized (recipeLock) {
+        next().fields.addAll(fields);
+      }
       return this;
     }
 
@@ -73,7 +79,8 @@ public final class RecipeManager {
 
     public RequestRecipe build() {
       synchronized (recipeLock) {
-        RequestRecipe recipe = new RequestRecipe(Collections.unmodifiableCollection(fields));
+        RequestRecipe recipe =
+            new RequestRecipe(Collections.unmodifiableSet(new HashSet<>(next().fields)));
         previousRecipe = recipe;
         builder = null;
         return recipe;
