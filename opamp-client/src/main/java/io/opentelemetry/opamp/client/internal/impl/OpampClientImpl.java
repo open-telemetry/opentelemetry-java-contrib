@@ -166,6 +166,8 @@ public final class OpampClientImpl
 
   @Override
   public void onConnectionFailed(Throwable throwable) {
+    // The server may not have received the last request.
+    preserveFailedRequestRecipe();
     callbacks.onConnectFailed(this, throwable);
   }
 
