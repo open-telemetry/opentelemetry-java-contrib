@@ -159,6 +159,12 @@ public final class OpampClientImpl
   }
 
   @Override
+  public void onConnectionOpened() {
+    // The server may not have received the last messages of the previous connection.
+    recipeManager.restoreUnconfirmedFields();
+  }
+
+  @Override
   public void onConnectionSuccess() {
     callbacks.onConnect(this);
   }

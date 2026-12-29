@@ -74,6 +74,7 @@ class WebSocketRequestServiceTest {
     // When opening successfully, notify callback
     when(webSocket.send(any())).thenReturn(true);
     requestService.onOpen();
+    verify(callback).onConnectionOpened();
     verify(callback).onConnectionSuccess();
     verifyNoMoreInteractions(callback);
 
@@ -143,6 +144,7 @@ class WebSocketRequestServiceTest {
     // Succeed
     when(webSocket.send(any())).thenReturn(true);
     requestService.onOpen();
+    verify(callback).onConnectionOpened();
     verify(callback).onConnectionSuccess();
     verifyNoMoreInteractions(callback);
 
@@ -251,6 +253,7 @@ class WebSocketRequestServiceTest {
     requestService.onOpen();
 
     InOrder order = inOrder(webSocket, callback);
+    order.verify(callback).onConnectionOpened();
     order.verify(webSocket).send(getExpectedOutgoingBytes());
     order.verify(callback).onConnectionSuccess();
   }

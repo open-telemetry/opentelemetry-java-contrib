@@ -280,8 +280,9 @@ class OpampClientImplTest {
     assertThat(webSocket.lastMessage().agent_description).isNull();
   }
 
-  @Test
-  void verifyLostWebSocketConnectionKeepsFieldsOfAllUnansweredMessages() {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void verifyLostWebSocketConnectionKeepsFieldsOfAllUnansweredMessages(boolean closedByServer) {
     TestWebSocket webSocket = new TestWebSocket(/* completeHandshakeOnOpen= */ true);
     requestService = WebSocketRequestService.create(webSocket);
     state = createState();
@@ -293,7 +294,11 @@ class OpampClientImplTest {
     assertThat(webSocket.lastMessage().effective_config).isNull();
 
     // Neither the full status nor the message after it got a response from the server.
-    webSocket.fail(new IOException("Connection reset"));
+    if (closedByServer) {
+      webSocket.startClosing();
+    } else {
+      webSocket.fail(new IOException("Connection reset"));
+    }
     webSocket.completeHandshake();
 
     AgentToServer message = webSocket.lastMessage();
