@@ -21,17 +21,17 @@ final class MicrometerLongHistogram extends AbstractHistogram implements LongHis
 
   @Override
   public void record(long value) {
-    distribution(Attributes.empty()).record((double) value);
+    record(Attributes.empty(), (double) value);
   }
 
   @Override
   public void record(long value, Attributes attributes) {
-    distribution(attributes).record((double) value);
+    record(attributes, (double) value);
   }
 
   @Override
   public void record(long value, Attributes attributes, Context context) {
-    distribution(attributes).record((double) value);
+    record(attributes, (double) value);
   }
 
   public static LongHistogramBuilder builder(MicrometerDoubleHistogram.Builder parent) {
