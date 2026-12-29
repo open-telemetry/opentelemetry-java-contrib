@@ -43,7 +43,7 @@
             }
         ],
         "publisher": "Canonical",
-        "resourceGroupName": "macikgo-test-may-23",
+        "resourceGroupName": "MC_resourceGroupName_macikgo-test-may-23_location",
         "resourceId": "/subscriptions/xxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxx/resourceGroups/macikgo-test-may-23/providers/Microsoft.Compute/virtualMachines/examplevmname",
         "securityProfile": {
             "secureBootEnabled": "true",

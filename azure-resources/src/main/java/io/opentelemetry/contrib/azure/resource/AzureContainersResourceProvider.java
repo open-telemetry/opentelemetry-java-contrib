@@ -5,6 +5,7 @@
 
 package io.opentelemetry.contrib.azure.resource;
 
+import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CLOUD_PROVIDER;
 import static io.opentelemetry.contrib.azure.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AZURE_CONTAINER_APPS;
 import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_INSTANCE_ID;
 import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_NAME;
@@ -13,12 +14,14 @@ import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_VERSION;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.common.AttributesBuilder;
+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;
 import io.opentelemetry.sdk.resources.Resource;
 import java.util.HashMap;
 import java.util.Map;
 
 /** Resource provider for Azure Container Apps. */
-public final class AzureContainersResourceProvider extends CloudResourceProvider {
+public final class AzureContainersResourceProvider implements ConditionalResourceProvider {
 
   static final String CONTAINER_APP_NAME = "CONTAINER_APP_NAME";
 
@@ -46,8 +49,13 @@ public final class AzureContainersResourceProvider extends CloudResourceProvider
   }
 
   @Override
-  public Resource createResource() {
+  public Resource createResource(ConfigProperties config) {
     return Resource.create(getAttributes());
+  }
+
+  @Override
+  public boolean shouldApply(ConfigProperties config, Resource existing) {
+    return existing.getAttribute(CLOUD_PROVIDER) == null;
   }
 
   public Attributes getAttributes() {
