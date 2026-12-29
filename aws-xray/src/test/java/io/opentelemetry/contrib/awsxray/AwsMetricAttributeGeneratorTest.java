@@ -15,7 +15,14 @@ import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_REMOTE_TARGE
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_SPAN_KIND;
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_STREAM_NAME;
 import static io.opentelemetry.contrib.awsxray.AwsAttributeKeys.AWS_TABLE_NAME;
+import static io.opentelemetry.semconv.HttpAttributes.HTTP_REQUEST_METHOD;
+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;
+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;
+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;
+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;
 import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_NAME;
+import static io.opentelemetry.semconv.UrlAttributes.URL_FULL;
+import static io.opentelemetry.semconv.UrlAttributes.URL_PATH;
 import static io.opentelemetry.semconv.incubating.DbIncubatingAttributes.DB_OPERATION;
 import static io.opentelemetry.semconv.incubating.DbIncubatingAttributes.DB_SYSTEM;
 import static io.opentelemetry.semconv.incubating.FaasIncubatingAttributes.FAAS_INVOKED_NAME;
@@ -203,6 +210,75 @@ class AwsMetricAttributeGeneratorTest {
   }
 
   @Test
+  void testServerSpanWithSpanNameAsStableHttpMethod() {
+    updateResourceWithServiceName();
+    when(spanDataMock.getName()).thenReturn("GET");
+    mockAttribute(HTTP_REQUEST_METHOD, "GET");
+
+    Attributes expectedAttributes =
+        Attributes.of(
+            AWS_SPAN_KIND, SpanKind.SERVER.name(),
+            AWS_LOCAL_SERVICE, SERVICE_NAME_VALUE,
+            AWS_LOCAL_OPERATION, UNKNOWN_OPERATION);
+    validateAttributesProducedForSpanOfKind(expectedAttributes, SpanKind.SERVER);
+  }
+
+  @Test
+  void testServerSpanWithSpanNameWithStableUrlPath() {
+    updateResourceWithServiceName();
+    when(spanDataMock.getName()).thenReturn("POST");
+    mockAttribute(HTTP_REQUEST_METHOD, "POST");
+    mockAttribute(URL_PATH, "/payment/123");
+
+    Attributes expectedAttributes =
+        Attributes.of(
+            AWS_SPAN_KIND,
+            SpanKind.SERVER.name(),
+            AWS_LOCAL_SERVICE,
+            SERVICE_NAME_VALUE,
+            AWS_LOCAL_OPERATION,
+            "POST /payment");
+    validateAttributesProducedForSpanOfKind(expectedAttributes, SpanKind.SERVER);
+  }
+
+  @Test
+  void testServerSpanWithStableUrlPathWithoutMethod() {
+    updateResourceWithServiceName();
+    when(spanDataMock.getName()).thenReturn(null);
+    mockAttribute(URL_PATH, "/payment/123");
+
+    Attributes expectedAttributes =
+        Attributes.of(
+            AWS_SPAN_KIND,
+            SpanKind.SERVER.name(),
+            AWS_LOCAL_SERVICE,
+            SERVICE_NAME_VALUE,
+            AWS_LOCAL_OPERATION,
+            "/payment");
+    validateAttributesProducedForSpanOfKind(expectedAttributes, SpanKind.SERVER);
+  }
+
+  @Test
+  void testServerSpanWithStableAttributesTakingPrecedenceOverLegacy() {
+    updateResourceWithServiceName();
+    when(spanDataMock.getName()).thenReturn("POST");
+    mockAttribute(HTTP_REQUEST_METHOD, "POST");
+    mockAttribute(HTTP_METHOD, "GET");
+    mockAttribute(URL_PATH, "/payment/123");
+    mockAttribute(HTTP_TARGET, "/legacy/456");
+
+    Attributes expectedAttributes =
+        Attributes.of(
+            AWS_SPAN_KIND,
+            SpanKind.SERVER.name(),
+            AWS_LOCAL_SERVICE,
+            SERVICE_NAME_VALUE,
+            AWS_LOCAL_OPERATION,
+            "POST /payment");
+    validateAttributesProducedForSpanOfKind(expectedAttributes, SpanKind.SERVER);
+  }
+
+  @Test
   void testProducerSpanWithAttributes() {
     updateResourceWithServiceName();
     mockAttribute(AWS_LOCAL_OPERATION, AWS_LOCAL_OPERATION_VALUE);
@@ -330,6 +406,76 @@ class AwsMetricAttributeGeneratorTest {
 
     // Once we have removed all usable metrics, we only have "unknown" attributes, which are unused.
     validateExpectedRemoteAttributes(UNKNOWN_REMOTE_SERVICE, UNKNOWN_REMOTE_OPERATION);
+  }
+
+  @Test
+  void testRemoteAttributesFromStableSemanticConventions() {
+    // Validate behaviour of extracting Remote Service from server.address
+    mockAttribute(SERVER_ADDRESS, "www.example.com");
+    validateExpectedRemoteAttributes("www.example.com", UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(SERVER_ADDRESS, null);
+
+    // Validate behaviour of extracting Remote Service from server.address and server.port
+    mockAttribute(SERVER_ADDRESS, "192.168.0.0");
+    mockAttribute(SERVER_PORT, 8081L);
+    validateExpectedRemoteAttributes("192.168.0.0:8081", UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(SERVER_ADDRESS, null);
+    mockAttribute(SERVER_PORT, null);
+
+    // Validate behaviour of extracting Remote Service from network.peer.address
+    mockAttribute(NETWORK_PEER_ADDRESS, "www.example.com");
+    validateExpectedRemoteAttributes("www.example.com", UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(NETWORK_PEER_ADDRESS, null);
+
+    // Validate behaviour of extracting Remote Service from network.peer.address and
+    // network.peer.port
+    mockAttribute(NETWORK_PEER_ADDRESS, "192.168.0.0");
+    mockAttribute(NETWORK_PEER_PORT, 8081L);
+    validateExpectedRemoteAttributes("192.168.0.0:8081", UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(NETWORK_PEER_ADDRESS, null);
+    mockAttribute(NETWORK_PEER_PORT, null);
+
+    // Validate that server.address takes precedence over network.peer.address
+    mockAttribute(SERVER_ADDRESS, "www.example.com");
+    mockAttribute(NETWORK_PEER_ADDRESS, "192.168.0.0");
+    validateExpectedRemoteAttributes("www.example.com", UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(SERVER_ADDRESS, null);
+    mockAttribute(NETWORK_PEER_ADDRESS, null);
+
+    // Validate behaviour of extracting Remote Operation from http.request.method and url.full -
+    // with 1st api part
+    mockAttribute(HTTP_REQUEST_METHOD, "GET");
+    mockAttribute(URL_FULL, "http://www.example.com/payment/123");
+    validateExpectedRemoteAttributes(UNKNOWN_REMOTE_SERVICE, "GET /payment");
+
+    // Validate behaviour of extracting Remote Operation from url.full - without 1st api part
+    mockAttribute(URL_FULL, "http://www.example.com");
+    validateExpectedRemoteAttributes(UNKNOWN_REMOTE_SERVICE, "GET /");
+
+    // Validate behaviour of extracting Remote Operation from url.full - invalid url
+    mockAttribute(URL_FULL, "abc");
+    validateExpectedRemoteAttributes(UNKNOWN_REMOTE_SERVICE, "GET " + UNKNOWN_REMOTE_OPERATION);
+    mockAttribute(URL_FULL, null);
+    mockAttribute(HTTP_REQUEST_METHOD, null);
+
+    // Once we have removed all usable metrics, we only have "unknown" attributes, which are unused.
+    validateExpectedRemoteAttributes(UNKNOWN_REMOTE_SERVICE, UNKNOWN_REMOTE_OPERATION);
+  }
+
+  @Test
+  void testRemoteAttributesFromStableSemanticConventionsTakePrecedenceOverLegacy() {
+    mockAttribute(SERVER_ADDRESS, "stable.example.com");
+    mockAttribute(SERVER_PORT, 443L);
+    mockAttribute(NET_PEER_NAME, "legacy.example.com");
+    mockAttribute(NET_PEER_PORT, 8080L);
+    mockAttribute(NETWORK_PEER_ADDRESS, "192.168.0.0");
+    mockAttribute(NET_SOCK_PEER_ADDR, "192.168.0.1");
+    mockAttribute(HTTP_REQUEST_METHOD, "GET");
+    mockAttribute(HTTP_METHOD, "POST");
+    mockAttribute(URL_FULL, "http://stable.example.com/payment/123");
+    mockAttribute(HTTP_URL, "http://legacy.example.com/legacy/456");
+
+    validateExpectedRemoteAttributes("stable.example.com:443", "GET /payment");
   }
 
   @Test
