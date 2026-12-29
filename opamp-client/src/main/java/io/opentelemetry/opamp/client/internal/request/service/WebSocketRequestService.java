@@ -170,6 +170,8 @@ public final class WebSocketRequestService implements RequestService, WebSocket.
     synchronized (sendLock) {
       if (!hasStopped.get()) {
         isConnected.set(true);
+        // The previous connection may have been closed with messages the server did not get.
+        getCallback().onConnectionOpened();
         // Every new connection needs a status report, even without pending state changes.
         doSendRequest();
       }

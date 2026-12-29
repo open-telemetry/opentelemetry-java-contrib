@@ -45,6 +45,13 @@ public interface RequestService {
   /** Allows the service to talk back to the {@link OpampClient} implementation. */
   interface Callback {
     /**
+     * For WebSocket implementations, this is called every time a connection is opened, before its
+     * first message is built. HTTP implementations don't call this, as every request has its own
+     * result.
+     */
+    default void onConnectionOpened() {}
+
+    /**
      * For WebSocket implementations, this is called when the connection is established. For HTTP
      * implementations, this is called on every HTTP request that ends successfully.
      */

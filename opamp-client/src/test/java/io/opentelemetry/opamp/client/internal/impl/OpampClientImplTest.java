@@ -16,6 +16,7 @@ import static org.mockito.Mockito.verify;
 
 import io.opentelemetry.opamp.client.OpampClient;
 import io.opentelemetry.opamp.client.OpampClientBuilder;
+import io.opentelemetry.opamp.client.internal.connectivity.http.HttpSender;
 import io.opentelemetry.opamp.client.internal.connectivity.http.OkHttpSender;
 import io.opentelemetry.opamp.client.internal.connectivity.websocket.WebSocket;
 import io.opentelemetry.opamp.client.internal.request.Request;
@@ -255,6 +256,55 @@ class OpampClientImplTest {
     webSocket.completeHandshake();
 
     assertThat(webSocket.lastMessage().agent_description).isEqualTo(agentDescription);
+  }
+
+  @Test
+  void verifyLostWebSocketConnectionKeepsFieldsForNextMessage() {
+    TestWebSocket webSocket = new TestWebSocket(/* completeHandshakeOnOpen= */ true);
+    requestService = WebSocketRequestService.create(webSocket);
+    state = createState();
+    callbacks = spy(new TestCallbacks());
+    client = OpampClientImpl.create(requestService, state, callbacks);
+    AgentDescription agentDescription =
+        getAgentDescriptionWithOneIdentifyingValue("service.name", "other-service");
+    client.setAgentDescription(agentDescription);
+
+    // The socket accepted the message, but there is no way to know if the server received it.
+    webSocket.fail(new IOException("Connection reset"));
+    webSocket.completeHandshake();
+
+    assertThat(webSocket.lastMessage().agent_description).isEqualTo(agentDescription);
+
+    // The connection is working again, so do not keep it.
+    requestService.sendRequest();
+    assertThat(webSocket.lastMessage().agent_description).isNull();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void verifyLostWebSocketConnectionKeepsFieldsOfAllUnansweredMessages(boolean closedByServer) {
+    TestWebSocket webSocket = new TestWebSocket(/* completeHandshakeOnOpen= */ true);
+    requestService = WebSocketRequestService.create(webSocket);
+    state = createState();
+    callbacks = spy(new TestCallbacks());
+    client = OpampClientImpl.create(requestService, state, callbacks);
+    AgentDescription agentDescription =
+        getAgentDescriptionWithOneIdentifyingValue("service.name", "other-service");
+    client.setAgentDescription(agentDescription);
+    assertThat(webSocket.lastMessage().effective_config).isNull();
+
+    // Neither the full status nor the message after it got a response from the server.
+    if (closedByServer) {
+      webSocket.startClosing();
+    } else {
+      webSocket.fail(new IOException("Connection reset"));
+    }
+    webSocket.completeHandshake();
+
+    AgentToServer message = webSocket.lastMessage();
+    assertThat(message.agent_description).isEqualTo(agentDescription);
+    assertThat(message.effective_config).isEqualTo(state.effectiveConfig.get());
+    assertThat(message.remote_config_status).isEqualTo(state.remoteConfigStatus.get());
   }
 
   @Test
@@ -526,6 +576,57 @@ class OpampClientImplTest {
   }
 
   @Test
+  void onConnectionFailed_keepFullStatusOfFirstRequest() {
+    TestHttpSender httpSender = createHttpSender(/* reachable= */ false);
+    requestService = new TestHttpRequestService(HttpRequestService.create(httpSender));
+    state = createState();
+    callbacks = spy(new TestCallbacks());
+    client = OpampClientImpl.create(requestService, state, callbacks);
+    // The fields must survive more than one failure in a row.
+    awaitConnectFailedCalls(1);
+    requestService.sendRequest();
+    awaitConnectFailedCalls(2);
+
+    httpSender.reachable = true;
+    enqueueServerToAgentResponse(new ServerToAgent.Builder().build());
+    requestService.sendRequest();
+
+    AgentToServer firstReceivedMessage = getAgentToServerMessage(takeRequest());
+    assertThat(firstReceivedMessage.sequence_num).isEqualTo(3);
+    assertThat(firstReceivedMessage.agent_description).isEqualTo(state.agentDescription.get());
+    assertThat(firstReceivedMessage.health).isEqualTo(initialHealth);
+    assertThat(firstReceivedMessage.effective_config).isEqualTo(state.effectiveConfig.get());
+    assertThat(firstReceivedMessage.remote_config_status).isEqualTo(state.remoteConfigStatus.get());
+  }
+
+  @Test
+  void onConnectionFailed_keepFieldsForNextRequest() {
+    TestHttpSender httpSender = createHttpSender(/* reachable= */ true);
+    requestService = new TestHttpRequestService(HttpRequestService.create(httpSender));
+    initializeClient();
+
+    httpSender.reachable = false;
+    AgentDescription agentDescription =
+        getAgentDescriptionWithOneIdentifyingValue("service.namespace", "something");
+    client.setAgentDescription(agentDescription);
+    awaitConnectFailedCalls(1);
+
+    // Since the connection failed, send the agent description field in the next request
+    httpSender.reachable = true;
+    enqueueServerToAgentResponse(new ServerToAgent.Builder().build());
+    requestService.sendRequest();
+    AgentToServer nextMessage = getAgentToServerMessage(takeRequest());
+    assertThat(nextMessage.agent_description).isEqualTo(agentDescription);
+    // Only the fields of the failed request are sent again, not the full status.
+    assertThat(nextMessage.health).isNull();
+
+    // When there's no failure, do not keep it.
+    enqueueServerToAgentResponse(new ServerToAgent.Builder().build());
+    requestService.sendRequest();
+    assertThat(getAgentToServerMessage(takeRequest()).agent_description).isNull();
+  }
+
+  @Test
   void onFailedResponse_withServerErrorData_notifyCallback() {
     initializeClient();
 
@@ -675,6 +776,35 @@ class OpampClientImplTest {
     }
   }
 
+  private void awaitConnectFailedCalls(int expectedCalls) {
+    await()
+        .atMost(Duration.ofSeconds(5))
+        .until(() -> callbacks.onConnectFailedCalls.get() == expectedCalls);
+  }
+
+  private TestHttpSender createHttpSender(boolean reachable) {
+    return new TestHttpSender(OkHttpSender.create(server.url("/v1/opamp").toString()), reachable);
+  }
+
+  /** Fails like a sender without network while it is not reachable. */
+  private static class TestHttpSender implements HttpSender {
+    private final HttpSender delegate;
+    private volatile boolean reachable;
+
+    private TestHttpSender(HttpSender delegate, boolean reachable) {
+      this.delegate = delegate;
+      this.reachable = reachable;
+    }
+
+    @Override
+    public Response send(BodyWriter writer, int contentLength) throws IOException {
+      if (!reachable) {
+        throw new IOException("Connection refused");
+      }
+      return delegate.send(writer, contentLength);
+    }
+  }
+
   private RequestService createHttpService() {
     return new TestHttpRequestService(
         HttpRequestService.create(OkHttpSender.create(server.url("/v1/opamp").toString())));
@@ -734,6 +864,11 @@ class OpampClientImplTest {
     void startClosing() {
       isOpen = false;
       Objects.requireNonNull(listener).onClosing();
+    }
+
+    void fail(Throwable throwable) {
+      isOpen = false;
+      Objects.requireNonNull(listener).onFailure(throwable);
     }
 
     AgentToServer lastMessage() {
