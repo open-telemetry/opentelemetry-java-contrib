@@ -73,6 +73,20 @@ class RecipeManagerTest {
     assertThat(recipeManager.next().build().getFields()).containsExactly(Field.AGENT_DESCRIPTION);
   }
 
+  @Test
+  void restoreFieldsOfAllRecipesBuiltSinceLastConfirmedDelivery() {
+    RecipeManager recipeManager = RecipeManager.create(Collections.emptyList());
+    recipeManager.next().addField(Field.HEALTH).build();
+    recipeManager.confirmDelivery();
+    recipeManager.next().addField(Field.AGENT_DESCRIPTION).build();
+    recipeManager.next().addField(Field.EFFECTIVE_CONFIG).build();
+
+    recipeManager.restoreUnconfirmedFields();
+
+    assertThat(recipeManager.next().build().getFields())
+        .containsExactlyInAnyOrder(Field.AGENT_DESCRIPTION, Field.EFFECTIVE_CONFIG);
+  }
+
   @Nonnull
   private static List<Field> getFieldsAsList(Field... fields) {
     return new ArrayList<>(Arrays.asList(fields));

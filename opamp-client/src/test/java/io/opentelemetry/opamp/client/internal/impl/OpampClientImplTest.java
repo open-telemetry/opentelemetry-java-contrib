@@ -281,6 +281,28 @@ class OpampClientImplTest {
   }
 
   @Test
+  void verifyLostWebSocketConnectionKeepsFieldsOfAllUnansweredMessages() {
+    TestWebSocket webSocket = new TestWebSocket(/* completeHandshakeOnOpen= */ true);
+    requestService = WebSocketRequestService.create(webSocket);
+    state = createState();
+    callbacks = spy(new TestCallbacks());
+    client = OpampClientImpl.create(requestService, state, callbacks);
+    AgentDescription agentDescription =
+        getAgentDescriptionWithOneIdentifyingValue("service.name", "other-service");
+    client.setAgentDescription(agentDescription);
+    assertThat(webSocket.lastMessage().effective_config).isNull();
+
+    // Neither the full status nor the message after it got a response from the server.
+    webSocket.fail(new IOException("Connection reset"));
+    webSocket.completeHandshake();
+
+    AgentToServer message = webSocket.lastMessage();
+    assertThat(message.agent_description).isEqualTo(agentDescription);
+    assertThat(message.effective_config).isEqualTo(state.effectiveConfig.get());
+    assertThat(message.remote_config_status).isEqualTo(state.remoteConfigStatus.get());
+  }
+
+  @Test
   void verifyCustomCapabilitiesSent() {
     customCapabilities = createCustomCapabilities("com.example.pause", "com.example.discovery");
 

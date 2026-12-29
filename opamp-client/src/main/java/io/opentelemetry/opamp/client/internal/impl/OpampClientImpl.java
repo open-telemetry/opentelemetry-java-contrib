@@ -8,7 +8,6 @@ package io.opentelemetry.opamp.client.internal.impl;
 import io.opentelemetry.opamp.client.OpampClient;
 import io.opentelemetry.opamp.client.internal.impl.recipe.AgentToServerAppenders;
 import io.opentelemetry.opamp.client.internal.impl.recipe.RecipeManager;
-import io.opentelemetry.opamp.client.internal.impl.recipe.RequestRecipe;
 import io.opentelemetry.opamp.client.internal.impl.recipe.appenders.AgentDescriptionAppender;
 import io.opentelemetry.opamp.client.internal.impl.recipe.appenders.AgentDisconnectAppender;
 import io.opentelemetry.opamp.client.internal.impl.recipe.appenders.CapabilitiesAppender;
@@ -166,13 +165,14 @@ public final class OpampClientImpl
 
   @Override
   public void onConnectionFailed(Throwable throwable) {
-    // The server may not have received the last request.
-    preserveFailedRequestRecipe();
+    // The server may not have received the requests sent since its last response.
+    recipeManager.restoreUnconfirmedFields();
     callbacks.onConnectFailed(this, throwable);
   }
 
   @Override
   public void onRequestSuccess(Response response) {
+    recipeManager.confirmDelivery();
     if (response == null) {
       return;
     }
@@ -182,17 +182,10 @@ public final class OpampClientImpl
 
   @Override
   public void onRequestFailed(Throwable throwable) {
-    preserveFailedRequestRecipe();
+    recipeManager.restoreUnconfirmedFields();
     if (throwable instanceof OpampServerResponseException) {
       ServerErrorResponse errorResponse = ((OpampServerResponseException) throwable).errorResponse;
       callbacks.onErrorResponse(this, errorResponse);
-    }
-  }
-
-  private void preserveFailedRequestRecipe() {
-    RequestRecipe previous = recipeManager.previous();
-    if (previous != null) {
-      recipeManager.next().merge(previous);
     }
   }
 

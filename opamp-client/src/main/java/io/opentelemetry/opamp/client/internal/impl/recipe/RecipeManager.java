@@ -25,6 +25,9 @@ public final class RecipeManager {
   @Nullable private RequestRecipe previousRecipe = null;
   @Nullable private RecipeBuilder builder;
 
+  /** Fields of the recipes built since the last confirmed delivery. */
+  private final Set<Field> unconfirmedFields = new HashSet<>();
+
   public static RecipeManager create(List<Field> constantFields) {
     return new RecipeManager(Collections.unmodifiableList(constantFields));
   }
@@ -37,6 +40,28 @@ public final class RecipeManager {
   public RequestRecipe previous() {
     synchronized (recipeLock) {
       return previousRecipe;
+    }
+  }
+
+  /**
+   * Marks the fields of all the recipes built so far as received by the server.
+   *
+   * <p>A WebSocket response does not say which request it answers, so a response is taken as a
+   * confirmation of everything sent before it.
+   */
+  public void confirmDelivery() {
+    synchronized (recipeLock) {
+      unconfirmedFields.clear();
+    }
+  }
+
+  /**
+   * Adds to the next recipe the fields of all the recipes built since the last confirmed delivery.
+   * More than one request can be on its way when a WebSocket connection fails.
+   */
+  public void restoreUnconfirmedFields() {
+    synchronized (recipeLock) {
+      next().fields.addAll(unconfirmedFields);
     }
   }
 
@@ -82,6 +107,7 @@ public final class RecipeManager {
         RequestRecipe recipe =
             new RequestRecipe(Collections.unmodifiableSet(new HashSet<>(next().fields)));
         previousRecipe = recipe;
+        unconfirmedFields.addAll(recipe.getFields());
         builder = null;
         return recipe;
       }
