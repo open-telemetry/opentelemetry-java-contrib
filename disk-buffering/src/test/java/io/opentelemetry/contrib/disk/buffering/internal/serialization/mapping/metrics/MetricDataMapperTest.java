@@ -154,6 +154,106 @@ class MetricDataMapperTest {
     assertThat(result).isEqualTo(expected);
   }
 
+  @Test
+  void verifyHistogramMappingWithNonPositiveMinAndMax() {
+    MetricData histogramMetric =
+        makeHistogram(TraceFlags.getDefault(), /* hasMin= */ true, -4.0, /* hasMax= */ true, 0.0);
+    MetricData expected =
+        makeHistogram(TraceFlags.getSampled(), /* hasMin= */ true, -4.0, /* hasMax= */ true, 0.0);
+
+    Metric proto = mapToProto(histogramMetric);
+
+    MetricData result =
+        mapToSdk(
+            proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
+
+    assertThat(result).isEqualTo(expected);
+    HistogramPointData point = result.getHistogramData().getPoints().iterator().next();
+    assertThat(point.hasMin()).isTrue();
+    assertThat(point.getMin()).isEqualTo(-4.0);
+    assertThat(point.hasMax()).isTrue();
+    assertThat(point.getMax()).isEqualTo(0.0);
+  }
+
+  @Test
+  void verifyHistogramMappingWithoutMinAndMax() {
+    MetricData histogramMetric =
+        makeHistogram(TraceFlags.getDefault(), /* hasMin= */ false, 0.0, /* hasMax= */ false, 0.0);
+    MetricData expected =
+        makeHistogram(TraceFlags.getSampled(), /* hasMin= */ false, 0.0, /* hasMax= */ false, 0.0);
+
+    Metric proto = mapToProto(histogramMetric);
+
+    MetricData result =
+        mapToSdk(
+            proto, histogramMetric.getResource(), histogramMetric.getInstrumentationScopeInfo());
+
+    assertThat(result).isEqualTo(expected);
+    HistogramPointData point = result.getHistogramData().getPoints().iterator().next();
+    assertThat(point.hasMin()).isFalse();
+    assertThat(point.hasMax()).isFalse();
+  }
+
+  @Test
+  void verifyExponentialHistogramMappingWithNonPositiveMinAndMax() {
+    MetricData histogram =
+        makeExponentialHistogram(
+            TraceFlags.getDefault(),
+            /* hasMin= */ true,
+            -4.0,
+            /* hasMax= */ true,
+            0.0);
+    MetricData expected =
+        makeExponentialHistogram(
+            TraceFlags.getSampled(),
+            /* hasMin= */ true,
+            -4.0,
+            /* hasMax= */ true,
+            0.0);
+
+    Metric proto = mapToProto(histogram);
+
+    MetricData result =
+        mapToSdk(proto, histogram.getResource(), histogram.getInstrumentationScopeInfo());
+
+    assertThat(result).isEqualTo(expected);
+    ExponentialHistogramPointData point =
+        result.getExponentialHistogramData().getPoints().iterator().next();
+    assertThat(point.hasMin()).isTrue();
+    assertThat(point.getMin()).isEqualTo(-4.0);
+    assertThat(point.hasMax()).isTrue();
+    assertThat(point.getMax()).isEqualTo(0.0);
+  }
+
+  @Test
+  void verifyExponentialHistogramMappingWithoutMinAndMax() {
+    MetricData histogram =
+        makeExponentialHistogram(
+            TraceFlags.getDefault(),
+            /* hasMin= */ false,
+            0.0,
+            /* hasMax= */ false,
+            0.0);
+    MetricData expected =
+        makeExponentialHistogram(
+            TraceFlags.getSampled(),
+            /* hasMin= */ false,
+            0.0,
+            /* hasMax= */ false,
+            0.0);
+
+    Metric proto = mapToProto(histogram);
+
+    MetricData result =
+        mapToSdk(proto, histogram.getResource(), histogram.getInstrumentationScopeInfo());
+
+    assertThat(result).isEqualTo(expected);
+    ExponentialHistogramPointData point =
+        result.getExponentialHistogramData().getPoints().iterator().next();
+    assertThat(point.hasMin()).isFalse();
+    assertThat(point.hasMax()).isFalse();
+  }
+
   @NotNull
   private static MetricData makeDoubleGauge(TraceFlags flags) {
     DoublePointData point = makeDoublePointData(flags);
@@ -213,6 +313,12 @@ class MetricDataMapperTest {
 
   @NotNull
   private static MetricData makeExponentialHistogram(TraceFlags flags) {
+    return makeExponentialHistogram(flags, /* hasMin= */ true, 2.0, /* hasMax= */ true, 4.0);
+  }
+
+  @NotNull
+  private static MetricData makeExponentialHistogram(
+      TraceFlags flags, boolean hasMin, double min, boolean hasMax, double max) {
     ExponentialHistogramBuckets positiveBucket =
         ImmutableExponentialHistogramBuckets.create(1, 10, Arrays.asList(1L, 10L));
     ExponentialHistogramBuckets negativeBucket =
@@ -223,10 +329,10 @@ class MetricDataMapperTest {
             1,
             10.0,
             1L,
-            true,
-            2.0,
-            true,
-            4.0,
+            hasMin,
+            min,
+            hasMax,
+            max,
             positiveBucket,
             negativeBucket,
             1L,
@@ -249,16 +355,22 @@ class MetricDataMapperTest {
 
   @NotNull
   private static MetricData makeHistogram(TraceFlags flags) {
+    return makeHistogram(flags, /* hasMin= */ true, 4.0, /* hasMax= */ true, 7.0);
+  }
+
+  @NotNull
+  private static MetricData makeHistogram(
+      TraceFlags flags, boolean hasMin, double min, boolean hasMax, double max) {
     HistogramPointData dataPoint =
         ImmutableHistogramPointData.create(
             1L,
             2L,
             TestData.ATTRIBUTES,
             15.0,
-            true,
-            4.0,
-            true,
-            7.0,
+            hasMin,
+            min,
+            hasMax,
+            max,
             Collections.singletonList(10.0),
             Arrays.asList(1L, 2L),
             makeDoubleExemplars(flags));
