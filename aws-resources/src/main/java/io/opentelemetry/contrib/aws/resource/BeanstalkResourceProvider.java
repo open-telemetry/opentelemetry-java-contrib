@@ -12,6 +12,12 @@ import io.opentelemetry.sdk.resources.Resource;
 /** {@link ResourceProvider} for automatically configuring {@link BeanstalkResource}. */
 public final class BeanstalkResourceProvider extends CloudResourceProvider {
   @Override
+  public int order() {
+    // Run after the EC2 provider so Beanstalk attributes override generic EC2 attributes.
+    return 200;
+  }
+
+  @Override
   public Resource createResource(ConfigProperties config) {
     return BeanstalkResource.get();
   }
