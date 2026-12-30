@@ -21,8 +21,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.opentelemetry.sdk.autoconfigure.spi.ConfigurationException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -126,6 +128,30 @@ class JmxScraperConfigTest {
     assertThatThrownBy(() -> fromConfig(TestUtil.configProperties(properties)))
         .isInstanceOf(ConfigurationException.class)
         .hasMessage("missing mandatory otel.jmx.service.url");
+  }
+
+  @Test
+  void getAvailableTargetSystems() {
+    // When
+    Set<String> systems = JmxScraperConfig.getAvailableTargetSystems();
+
+    // Then
+    assertThat(systems)
+        .contains(
+            "activemq",
+            "cassandra",
+            "hadoop",
+            "hbase",
+            "jetty",
+            "jvm",
+            "kafka",
+            "kafka-consumer",
+            "kafka-producer",
+            "solr",
+            "tomcat",
+            "wildfly")
+        .noneMatch(s -> s.endsWith(".yaml") || s.endsWith("_unstable"));
+    assertThat(new ArrayList<>(systems)).isSorted();
   }
 
   @Test
