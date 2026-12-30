@@ -1,0 +1,62 @@
+name: cel-sampler
+display_name: CEL-Based Sampler
+description: >-
+  Sampler that evaluates ordered [Common Expression Language](https://github.com/google/cel-spec)
+  (CEL) expressions against a span's name, kind and attributes at span start. The first matching
+  expression either drops the span or records and samples it; if none match, a fallback sampler
+  decides. Only attributes provided when the span is started are visible to expressions.
+source_path: cel-sampler
+component_types:
+  - library
+docs_url: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/cel-sampler/README.md#declarative-configuration
+usage: >-
+  With the SDK, add the artifact to the runtime classpath and configure it with declarative SDK
+  configuration by setting `cel_based` under `tracer_provider.sampler` (or nested in another
+  sampler such as `parent_based.root`). The published jar does not include its CEL dependencies,
+  so it cannot be loaded on its own as a Java agent extension. There are no SDK autoconfiguration
+  system properties for this sampler.
+status:
+  stability: alpha
+artifact:
+  group_id: io.opentelemetry.contrib
+  artifact_id: opentelemetry-cel-sampler
+min_java_version: 8
+distributions: []
+configurations:
+  - type: declarative
+    component_key: cel_based
+    location: tracer_provider.sampler
+    display_name: Declarative SDK configuration
+    description: >-
+      When the application uses declarative SDK configuration, set `cel_based` under
+      `tracer_provider.sampler` in the SDK YAML file. The example drops health check spans and
+      samples everything else through the fallback sampler. Expressions are evaluated in order and
+      can use the variables `name` (string), `spanKind` (string, for example `SERVER`) and
+      `attribute` (map of span attributes). Invalid expressions or actions fail configuration.
+    example:
+      language: yaml
+      code: |-
+        file_format: '1.0'
+        tracer_provider:
+          sampler:
+            cel_based:
+              fallback_sampler:
+                always_on:
+              expressions:
+                - action: DROP
+                  expression: spanKind == 'SERVER' && attribute['url.path'].startsWith('/health')
+    settings:
+      - name: fallback_sampler
+        type: map
+        default: null
+        description: >-
+          Required. A sampler configuration, such as `always_on`, used when no expression
+          matches. Configuration fails if it is unset.
+      - name: expressions
+        type: list
+        default: null
+        description: >-
+          Required, nonempty. Sequence of mappings evaluated in order; the first expression that
+          evaluates to true decides. Each item has a required `expression` (a CEL expression that
+          returns a boolean) and a required `action`, either `DROP` or `RECORD_AND_SAMPLE`.
+          Configuration fails if it is unset or empty.
