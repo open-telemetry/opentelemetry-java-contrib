@@ -11,7 +11,7 @@ import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CLOUD_P
 import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CLOUD_REGION;
 import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CloudPlatformIncubatingValues.AWS_LAMBDA;
 import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.CloudProviderIncubatingValues.AWS;
-import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.FAAS_INSTANCE;
+import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.FAAS_INSTANCE_ID;
 import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.FAAS_NAME;
 import static io.opentelemetry.contrib.aws.resource.IncubatingAttributes.FAAS_VERSION;
 import static java.util.logging.Level.FINE;
@@ -78,7 +78,7 @@ public final class LambdaResource {
       builder.put(FAAS_VERSION, functionVersion);
     }
     if (!logStreamName.isEmpty()) {
-      builder.put(FAAS_INSTANCE, logStreamName);
+      builder.put(FAAS_INSTANCE_ID, logStreamName);
     }
 
     if (isLinux() && Files.isSymbolicLink(accountIdSymlink)) {

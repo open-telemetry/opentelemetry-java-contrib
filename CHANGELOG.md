@@ -4,8 +4,8 @@
 
 ### AWS resources
 
-- Set `faas.instance` on the Lambda resource from `AWS_LAMBDA_LOG_STREAM_NAME`.
-  ([#3275](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3275))
+- Set `faas.instance.id` on the Lambda resource from `AWS_LAMBDA_LOG_STREAM_NAME`.
+  ([#3275](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3275)/[#3277](https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3277))
 
 ## Version 1.63.0 (2026-12-01)
 
