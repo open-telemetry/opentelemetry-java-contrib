@@ -57,7 +57,7 @@ jobs:
           echo "RELEASE_BRANCH_NAME=$release_branch_name" >> $GITHUB_ENV
 
       - name: Update version
-        run: .github/scripts/update-version.sh $VERSION
+        run: sed -Ei "s/val snapshot = true/val snapshot = false/" version.gradle.kts
 
       - name: Update the change log with the approximate release date
         run: |
@@ -114,7 +114,7 @@ jobs:
             echo "unexpected version: $version"
             exit 1
           fi
-          echo "NEXT_VERSION=${next_version}-SNAPSHOT" >> $GITHUB_ENV
+          echo "NEXT_VERSION=${next_version}" >> $GITHUB_ENV
           echo "VERSION=$version" >> $GITHUB_ENV
 
       - name: Update version

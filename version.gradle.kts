@@ -1,13 +1,17 @@
-val stableVersion = "1.64.0-SNAPSHOT"
-val alphaVersion = "1.64.0-alpha-SNAPSHOT"
+val snapshot = true
 val apidiffBaselineVersion = "1.63.0"
-extra["tagVersion"] = "v$stableVersion"
+val baseVersion = "1.64.0"
+extra["tagVersion"] = "v$baseVersion" + if (snapshot) "-SNAPSHOT" else ""
 
 allprojects {
-  if (findProperty("otel.stable") != "true") {
-    version = alphaVersion
-  } else {
-    version = stableVersion
+  var ver = baseVersion
+  val release = findProperty("otel.release")
+  if (release != null) {
+    ver += "-" + release
   }
+  if (snapshot) {
+    ver += "-SNAPSHOT"
+  }
+  version = ver
   extra["apidiffBaselineVersion"] = apidiffBaselineVersion
 }
