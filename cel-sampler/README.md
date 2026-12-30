@@ -9,17 +9,34 @@ The `CelBasedSampler` supports
 
 To use:
 
-* Add a dependency on `io.opentelemetry.contrib:opentelemetry-cel-sampler:<version>`
-  * See the
-    [extension documentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md#build-and-add-extensions)
-    for how to add extensions when using the java agent.
+* Add the sampler to your application:
+  * With the SDK, add a dependency on `io.opentelemetry.contrib:opentelemetry-cel-sampler:<version>`.
+  * With the Java agent, see [Usage with the Java agent](#usage-with-the-java-agent).
 * Follow the
   [instructions](https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk-extensions/incubator/README.md#declarative-configuration)
   to configure OpenTelemetry with declarative configuration.
 * Configure the `.tracer_provider.sampler` to include the `cel_based` sampler.
 
-Support is now available for the java agent, see an
-[example here](https://github.com/open-telemetry/opentelemetry-java-examples/tree/main/javaagent).
+### Usage with the Java agent
+
+Download the `shadow` variant of the jar, which bundles the dependencies of the sampler:
+
+```text
+https://repo1.maven.org/maven2/io/opentelemetry/contrib/opentelemetry-cel-sampler/<version>/opentelemetry-cel-sampler-<version>-shadow.jar
+```
+
+Then load it as an
+[extension](https://opentelemetry.io/docs/zero-code/java/agent/extensions/#loading-extensions-at-runtime):
+
+```shell
+java -javaagent:opentelemetry-javaagent.jar \
+  -Dotel.javaagent.extensions=opentelemetry-cel-sampler-<version>-shadow.jar \
+  -Dotel.config.file=otel-config.yaml \
+  -jar app.jar
+```
+
+The agent must include OpenTelemetry SDK 1.69.0 or later. The standard jar (without the `shadow`
+classifier) does not work as an extension.
 
 ## Overview
 
