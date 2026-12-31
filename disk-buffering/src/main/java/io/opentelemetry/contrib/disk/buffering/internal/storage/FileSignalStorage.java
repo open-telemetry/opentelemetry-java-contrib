@@ -46,6 +46,10 @@ public final class FileSignalStorage<T> implements SignalStorage<T> {
 
   @Override
   public CompletableResultCode write(Collection<T> items) {
+    if (items.isEmpty() && !storage.isClosed()) {
+      // A zero-length entry would be read back as the end of the file, hiding the entries after it.
+      return CompletableResultCode.ofSuccess();
+    }
     logger.finer("Intercepting batch.");
     try {
       serializer.initialize(items);
